@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doit · 记忆卡本机保存与同步恢复修复 | 2026-11-17 r20</title>
+<title>Doit · 连接保留核验与重连修复 | 2026-11-17 r21</title>
 <style>
 :root{
   --bg:#f0f6ff;--surface:#fff;--s2:#f7faff;--border:#d0e2ff;
@@ -232,7 +232,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
 .train11-baseline,.train11-rhythm,.train11-evidence{margin:12px 0;padding:12px;border:1px solid #bfd5f5;border-radius:10px;background:#f7faff;color:#193d6a;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.train11-baseline b,.train11-baseline span,.train11-baseline small,.train11-rhythm b,.train11-rhythm>span{display:block}.train11-baseline small,.train11-line{font-size:11px;color:#64748b}.train11-rhythm>span+span{margin-top:5px}.train11-evidence{background:#fff;scroll-margin-top:170px}.train11-evidence h3{font-size:14px;margin:0 0 7px}.train11-score-state{display:grid;grid-template-columns:35px minmax(0,1fr);gap:6px;margin:9px 0;padding:9px 0;border-top:1px solid #e2e8f0}.train11-score-state span{min-width:0}.train11-score-state small{display:block;color:#64748b;font-size:10px}.train11-score-state strong{grid-column:2;font-size:11px;color:#1d4ed8}.train11-status{padding:8px;background:#eff6ff;border-radius:7px;font-size:11px}.train11-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.train11-form-grid label{display:flex;flex-direction:column;min-width:0;font-size:11px;color:#475569}.train11-form-grid input,.train11-form-grid select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px 6px;border:1px solid #bfd1eb;border-radius:6px;background:white;color:#1e3a5f;font:inherit;font-size:13px}.train11-wide{grid-column:1/-1}.train11-form-actions{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.train11-form-actions button,.train11-score-shortcut{padding:8px 10px;border:1px solid #93b4ef;border-radius:7px;color:#1d4ed8;background:#eff6ff;font-size:12px}.train11-form-actions button[type=submit]{background:#2563eb;color:#fff}.train11-score-shortcut{margin:7px 0 2px;font-size:11px}#train11-score-message{font-size:11px;white-space:pre-wrap}@media(max-width:420px){.train11-baseline,.train11-rhythm,.train11-evidence{padding:10px}.train11-form-grid{gap:7px}.train11-score-state{grid-template-columns:29px minmax(0,1fr)}}
 
 </style>
-<meta name="doit-release" content="2026-11-17-execution-r20-memory-cloud-boundary">
+<meta name="doit-release" content="2026-11-17-execution-r21-connection-retention">
 </head>
 <body>
 
@@ -269,7 +269,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
     <button class="tb" onclick="showMemoryCard()" style="display:inline-flex;align-items:center">🧠 记忆卡</button>
   </div>
   <div style="font-size:10px;margin-top:4px;opacity:.8;cursor:pointer;display:inline-block" id="sync-status" onclick="manualSync()" title="点击立即同步合并">⚪ 未配置</div>
-  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r20 · 简洁课表 · 记忆卡保存与同步恢复</div>
+  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r21 · 简洁课表 · 连接保留核验与重连修复</div>
 </div>
 
 <div class="main">
@@ -8125,7 +8125,20 @@ function r9CommitEnvelope(merged,g,nextCfg){
   if((sChanged||qChanged||(g.liveMemory&&g.liveMemory.pending))&&api&&api.ready){try{api.reload();}catch(e){reloadError=true;if(cfIsActive())cfMarkStorageFailure();}}
   safeRun(renderSrsStatus);safeRun(renderSchedule);safeRun(renderTLog);safeRun(()=>updateDayProgress(ds(curDate)));safeRun(window.renderLanding);safeRun(renderSubjs);
   if(cfIsActive())cfPaint();else setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_netOnline()?'pending':'offline'):'none');
-  return {seq:_cfChangeSeq,reloadError:reloadError};
+  let configProof=null;
+  if(nextCfg)try{
+    const live=r13LiveMemory(),slots=Object.assign({},expected);
+    // reload() legitimately checkpoints the restored LIVE round synchronously.
+    // Accept that own session pair only if BOTH exact raw values equal the
+    // complete validated actual-live checkpoint, including every field. Never
+    // ignore session keys, normalize away data, or accept an arbitrary reread.
+    if(!reloadError&&live&&live.liveSession){
+      const q=JSON.stringify(r9Session(live.liveSession));
+      if(localStorage.getItem('scsyd_session_v1')===q&&localStorage.getItem('scsyd_session_v1_backup')===q){slots.scsyd_session_v1=q;slots.scsyd_session_v1_backup=q;}
+    }
+    configProof={model:JSON.stringify(D),slots:slots,liveSignature:r13LiveSignature(live)};
+  }catch(ignore){/* No unverified proof means no additional retry authority. */}
+  return {seq:_cfChangeSeq,reloadError:reloadError,configProof:configProof};
 }
 async function importLocalData(input){
   const file=input.files&&input.files[0];if(!file)return false;
@@ -8176,7 +8189,7 @@ function r14ConfigStatus(raw){
   return {value:v,code:'CFG-MATCH',message:'本页与本机保存的连接字段一致'};
 }
 function r14PaintReconnect(){
-  const e=document.getElementById('cf-reconnect-diagnostic');if(e)e.textContent=r15ConfigSummary();
+  const e=document.getElementById('cf-reconnect-diagnostic');if(e)e.textContent=r15ConfigSummary()+(typeof r21ReconnectDiagnostic==='function'&&r21ReconnectDiagnostic()?'\n'+r21ReconnectDiagnostic():'');
   const b=document.getElementById('cf-reconnect-button');if(b)b.disabled=!!_r14ReconnectBusy;
 }
 function r14OpenReconnect(){
@@ -8219,6 +8232,58 @@ function r14CheckRemote(remote,pin){
   if(remote.revision===0||!remote.envelope)throw r14Fail('这个云端为空。安全重连不会建库或用本机覆盖空库；请核对另一台正在使用的同步地址。','REMOTE-EMPTY');
   if(remote.revision<pin.revision||(remote.revision===pin.revision&&pin.revision>0&&remote.sha256!==pin.sha256))throw r14Fail('云端版本回退或同版内容不一致；未解除保护。请核对是否仍为原来的数据库。','REMOTE-ROLLBACK');
 }
+/* r21: one explicitly consented, transaction-bound retry, not credential recovery
+   during normal saves/boot/automatic sync. No alternate destination or new store.
+   The proof records exact writes and the live page at the checked local commit.
+   It is private in-memory state; diagnostics contain presence/phase only. */
+var _r21ReconnectTrace=null;
+function r21ReconnectPhase(phase,code,retry){
+  const state=key=>{try{const x=localStorage.getItem(key);return x===null||x===''?'缺失':'存在';}catch(e){return '不可读';}};
+  const old=_r21ReconnectTrace;
+  _r21ReconnectTrace={phase:phase,code:/^[A-Z0-9-]{1,40}$/.test(code||'')?code:'',retry:retry===undefined?(old&&old.retry||0):retry,primary:state(CF_SYNC_CFG_KEY),checkpoint:state(R15_CFG_KEY)};
+}
+function r21ReconnectDiagnostic(){
+  const x=_r21ReconnectTrace;if(!x)return '';
+  return '本次修复阶段：'+x.phase+'；主连接：'+x.primary+'；核验副本：'+x.checkpoint+'；重存：'+x.retry+'/1'+(x.code?'；原因：'+x.code:'')+'。诊断不含地址、密钥或卡片内容。';
+}
+async function r21VerifyReconnected(next,receipt,candidate,consent,remote,confirmed){
+  const raw=JSON.stringify(next),journal=r15PackCfg(raw),modelCfg=raw,proof=receipt&&receipt.configProof;
+  r21ReconnectPhase('连接写入后的保留核验','',0);
+  try{return await r15VerifyConfigStable('连接修复后');}
+  catch(first){
+    // Only BOTH ABSENT after OUR checked commit can enter. Different/present,
+    // unreadable or unverified records are evidence, never an overwrite permit.
+    if(!first||first.r15Code!=='CFG-MISSING'||!confirmed||!proof||proof.slots[CF_SYNC_CFG_KEY]!==raw||proof.slots[R15_CFG_KEY]!==journal)throw first;
+    const missingGuard=()=>{
+      if(!_r14ReconnectBusy||!_r9ImportBusy||!_cfBusy||!_r15CfgVerifying||_cfMultiTabConflict||_cfStoreBlocked||_cfObservedCfg!==raw||_r15ObservedCheckpoint!==journal)throw r14Fail('连接修复的核验状态已变化；没有重新保存或上传。','LOCAL-CHANGED');
+      const p=localStorage.getItem(CF_SYNC_CFG_KEY),j=localStorage.getItem(R15_CFG_KEY);
+      if((p!==null&&p!=='')||(j!==null&&j!==''))throw r15CfgError('CFG-CHANGED','连接出现了不同或新写入的记录；没有重新保存或自动采用，也没有上传。');
+      const g={model:proof.model,liveSignature:proof.liveSignature,slots:Object.assign({},proof.slots,{[CF_SYNC_CFG_KEY]:p,[R15_CFG_KEY]:j})};
+      r14Recheck(g,modelCfg,candidate,consent);return g;
+    };
+    missingGuard();r21ReconnectPhase('两份连接暂缺，重新核对其他页面');
+    if(await r9OtherPageOpen())throw r14Fail('连接核验期间有另一 Doit 页面回应；已停止重新保存，没有上传。','PEER');
+    missingGuard();r21ReconnectPhase('两份连接暂缺，重新只读核对原云端');
+    const fresh=await cfRead(candidate);const g=missingGuard();
+    r14CheckRemote(fresh,{revision:remote.revision,sha256:remote.sha256});
+    if(fresh.revision!==remote.revision||fresh.sha256!==remote.sha256)throw r14Fail('连接重新核验期间云端已有新变化；已保留本机合并记录，没有重新保存连接或上传。','REMOTE-CHANGED');
+    // The user already explicitly confirmed these exact input credentials.
+    // Rebind only from those inputs and this commit receipt, never from an
+    // absent slot, historical in-page checkpoint, or a speculative fallback.
+    r21ReconnectPhase('同一操作内重新保存并回读连接','',1);
+    const expected=r9WriteChecked([[CF_SYNC_CFG_KEY,raw],[R15_CFG_KEY,journal]],g);
+    const retained={model:g.model,liveSignature:g.liveSignature,slots:expected};
+    _r15CfgIssue='';
+    try{await r15VerifyConfigStable('同次连接重存后');}
+    catch(second){
+      if(second&&['CFG-MISSING','CFG-NOT-RETAINED'].includes(second.r15Code))throw r15CfgError('CFG-NOT-RETAINED','同一操作内重新保存后，两份连接仍未能保留；已停止，没有上传。请保留当前页面。下方诊断会显示失败阶段，不要反复点按钮或清除网站数据。');
+      throw second;
+    }
+    r14Recheck(retained,modelCfg,candidate,consent);
+    _r15CfgRestores++;r21ReconnectPhase('同次重存已通过保留核验','',1);return true;
+  }
+}
+
 async function r15ReconnectAndSync(mode){
   const direct=mode==='manual',auto=direct&&(cfIsActive()?_cfCfg.auto===true:true);if(!direct)r14OpenReconnect();let candidate,consent=null;
   const result=message=>{r14ReconnectResult(message);if(direct)cfSetTest(message);};
@@ -8234,8 +8299,10 @@ async function r15ReconnectAndSync(mode){
     r14Ready(false);candidate=cfInput();if(direct)consent={id:cfConfigId(candidate),readonly:true,confirmed:false,createEmpty:false};
     if(!direct&&!r14Acknowledged())throw r14Fail('请勾选“已与另一台核对同一连接”。备份由你选择，不需要导出或重新导入卡包。','ACK');
   }catch(e){result('未开始重连：['+(e.r14Code||'INPUT')+'] '+e.message);return false;}
-  _r14ReconnectBusy=true;_r9ImportBusy=true;_cfBusy=true;cfPaint();let ready=false;
+  r21ReconnectPhase('本机预检','',0);
+  _r14ReconnectBusy=true;_r9ImportBusy=true;_cfBusy=true;cfPaint();let ready=false,committed=false,confirmed=false;
   try{
+    r21ReconnectPhase('核验本机和其他页面');
     result('正在核验本机连接和其他页面；尚未写入本机，也未上传。');
     if(await r9OtherPageOpen())throw r14Fail('仍有另一 Doit 页面回应；请保留各页数据并关闭多余页面。没有写入或上传。','PEER');
     r14Ready(true);
@@ -8248,6 +8315,7 @@ async function r15ReconnectAndSync(mode){
     const pin=r14PinnedRevision(candidate,pins);
     r9EnsureSafety(g);
     result('正在只读校验上方填写的连接；不会自动选择存档里的另一个地址。尚未修改连接或上传。');
+    r21ReconnectPhase('首次只读核对输入连接');
     const first=await cfRead(candidate);r14Recheck(g,modelCfg,candidate,consent);checkRemote(first,pin);
     const oldOrigin=r14Origin(_cfCfg),storedOrigin=r14Origin(stored.value),known=[oldOrigin,storedOrigin].filter(Boolean);
     const changed=known.length&&!known.includes(candidate.url)?'注意：上方地址不同于可读取的旧连接，必须由你确认它与另一台当前正在使用的地址完全一致。\n\n':'';
@@ -8255,11 +8323,13 @@ async function r15ReconnectAndSync(mode){
     if(!confirm((direct?'确认两台设备使用上方同一套同步服务？':'安全重新绑定本机连接')+'\n\n同步地址：'+candidate.url+'\n云端版本：'+first.revision+'（完整只读校验通过；密钥不显示）\n\n'+changed+'请确认上方地址和密钥属于另一台当前使用的同一套 Doit 同步服务，并已结束其他 Doit 页面的编辑。备份可选，没有勾选就不会下载文件。\n\n'+phase+'\n核验保存后立即按原读云、合并、CAS 和服务器回执流程同步。'+(direct?'':'重连后自动同步暂关。')+'继续？')){
       result('已取消；没有改写连接、合并本机或上传，原有保护保留。');return false;
     }
-    if(consent){consent.readonly=false;consent.confirmed=true;}
+    confirmed=true;if(consent){consent.readonly=false;consent.confirmed=true;}
     r14Recheck(g,modelCfg,candidate,consent);
     result('正在再次只读核对云端版本；确认期间有变化就停止，不盲目放行。');
+    r21ReconnectPhase('确认后的第二次只读核验');
     const check=await cfRead(candidate);r14Recheck(g,modelCfg,candidate,consent);checkRemote(check,pin);
     if(check.revision!==first.revision||check.sha256!==first.sha256)throw r14Fail('云端在确认期间发生变化；本次未写入，请等另一台同步结束后再点本按钮重新核验。','REMOTE-CHANGED');
+    r21ReconnectPhase('合并本页、本机和云端原记录');
     let merged=r9LocalEnvelope(g);merged.dashboard=r9StampUnsaved(merged.dashboard);
     const saved=r9ParseRaw(g.slots[KEY],'本机仪表盘');
     if(saved){const d=r9Dashboard(saved),s=d.srs?r9Srs(d.srs):null;merged=cfMergeEnvelope(merged,{format:CF_SYNC_FORMAT,dashboard:d,srs:s,session:s&&s.session||null});}
@@ -8267,21 +8337,28 @@ async function r15ReconnectAndSync(mode){
     // We have merged this verified remote row, so pin it without claiming an upload ACK.
     const next={enabled:true,auto:auto,url:candidate.url,token:candidate.token,lastRev:check.revision,lastSha:check.sha256,lastSyncTs:0,allowCreate:direct&&check.revision===0};
     r14Recheck(g,modelCfg,candidate,consent);
-    _r15CfgVerifying=true;const receipt=r9CommitEnvelope(merged,g,next);
-    await r15VerifyConfigStable('连接修复后');
+    r21ReconnectPhase('写入并当场回读合并记录和连接');
+    _r15CfgVerifying=true;const receipt=r9CommitEnvelope(merged,g,next);committed=true;
+    await r21VerifyReconnected(next,receipt,candidate,consent,check,confirmed);
     cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;clearTimeout(_splitAutoTimer);_splitAutoTimer=0;clearTimeout(_cfTimer);_cfTimer=0;
     _cfTested=null;
     if(receipt.reloadError)throw r14Fail('本机合并已保存，但记忆卡页面的重新载入尚未确认；保持暂停，没有上传。请保留保护备份。','MEMORY-RELOAD');
     result('本机连接和合并记录已核验保存；尚未获服务器确认，接下来按原读云、合并、CAS 和回执流程同步。');ready=true;
   }catch(e){
-    const message='重连未完成：['+(e.r15Code||e.r14Code||(e.r9Code==='write'?'LOCAL-WRITE':'VERIFY'))+'] '+((e&&e.message)||'核验未完成。')+' 请保留原备份；不要清除网站数据。';
+    const code=e.r15Code||e.r14Code||(e.r9Code==='write'?'LOCAL-WRITE':'VERIFY');
+    if(committed){_cfHold=true;cfSetDirty(true);}
+    const phase=_r21ReconnectTrace&&_r21ReconnectTrace.phase||'本机预检';r21ReconnectPhase(phase,code);
+    const detail=String(e&&e.message||'核验未完成。').replace(new RegExp('^\\['+code+'\\]\\s*'),'');
+    const message='重连未完成：['+code+'] '+detail+' '+r21ReconnectDiagnostic()+' 请保留原备份；不要清除网站数据。';
     result(message);showToast(message,'orange');
   }finally{
     _cfBusy=false;_r9ImportBusy=false;_r15CfgVerifying=false;if(!ready)_r14ReconnectBusy=false;cfPaint();
   }
   if(!ready)return false;
   try{
+    r21ReconnectPhase('按原 CAS 流程等待服务器确认');
     const ok=await cfSync(true);
+    r21ReconnectPhase(ok?'服务器已确认本机本次同步':'服务器尚未确认本次同步',ok?'':'SYNC-PENDING');
     result(ok?(direct?'✅ 服务器已确认本次同步；以后直接点“立即同步并等待确认”，不用先做只读检查。':'✅ 服务器已确认本次同步。本机连接已修复；自动同步暂关，需要时可点“开启自动同步”。'):(r15ConfigStored()?'本机连接与合并记录已保存，但本次尚未获服务器确认：':'本机连接没有稳定保存；没有确认同步：')+(_cfError||'请查看同步状态。')+(direct?' 本机修改仍待确认；可直接重试同一个同步按钮，不用重新只读测试。':' 自动同步保持关闭；不需要重复导出文件。'));
     return ok;
   }finally{_r14ReconnectBusy=false;cfPaint();}
@@ -11388,5 +11465,5 @@ window.addEventListener('storage',function(e){
 });
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5d05d1699929429',t:'MTc5NTEwMzM1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5d05d1699929429',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5ed9428de396cd4',t:'MTc5NTQwOTY5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5ed9428de396cd4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
