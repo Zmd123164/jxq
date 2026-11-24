@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doit · 连接保留核验与重连修复 | 2026-11-17 r21</title>
+<title>Doit · JSONBin 单一同步版 | 2026-11-17 r22</title>
 <style>
 :root{
   --bg:#f0f6ff;--surface:#fff;--s2:#f7faff;--border:#d0e2ff;
@@ -232,7 +232,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
 .train11-baseline,.train11-rhythm,.train11-evidence{margin:12px 0;padding:12px;border:1px solid #bfd5f5;border-radius:10px;background:#f7faff;color:#193d6a;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.train11-baseline b,.train11-baseline span,.train11-baseline small,.train11-rhythm b,.train11-rhythm>span{display:block}.train11-baseline small,.train11-line{font-size:11px;color:#64748b}.train11-rhythm>span+span{margin-top:5px}.train11-evidence{background:#fff;scroll-margin-top:170px}.train11-evidence h3{font-size:14px;margin:0 0 7px}.train11-score-state{display:grid;grid-template-columns:35px minmax(0,1fr);gap:6px;margin:9px 0;padding:9px 0;border-top:1px solid #e2e8f0}.train11-score-state span{min-width:0}.train11-score-state small{display:block;color:#64748b;font-size:10px}.train11-score-state strong{grid-column:2;font-size:11px;color:#1d4ed8}.train11-status{padding:8px;background:#eff6ff;border-radius:7px;font-size:11px}.train11-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.train11-form-grid label{display:flex;flex-direction:column;min-width:0;font-size:11px;color:#475569}.train11-form-grid input,.train11-form-grid select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px 6px;border:1px solid #bfd1eb;border-radius:6px;background:white;color:#1e3a5f;font:inherit;font-size:13px}.train11-wide{grid-column:1/-1}.train11-form-actions{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.train11-form-actions button,.train11-score-shortcut{padding:8px 10px;border:1px solid #93b4ef;border-radius:7px;color:#1d4ed8;background:#eff6ff;font-size:12px}.train11-form-actions button[type=submit]{background:#2563eb;color:#fff}.train11-score-shortcut{margin:7px 0 2px;font-size:11px}#train11-score-message{font-size:11px;white-space:pre-wrap}@media(max-width:420px){.train11-baseline,.train11-rhythm,.train11-evidence{padding:10px}.train11-form-grid{gap:7px}.train11-score-state{grid-template-columns:29px minmax(0,1fr)}}
 
 </style>
-<meta name="doit-release" content="2026-11-17-execution-r21-connection-retention">
+<meta name="doit-release" content="2026-11-17-execution-r22-jsonbin-only">
 </head>
 <body>
 
@@ -269,7 +269,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
     <button class="tb" onclick="showMemoryCard()" style="display:inline-flex;align-items:center">🧠 记忆卡</button>
   </div>
   <div style="font-size:10px;margin-top:4px;opacity:.8;cursor:pointer;display:inline-block" id="sync-status" onclick="manualSync()" title="点击立即同步合并">⚪ 未配置</div>
-  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r21 · 简洁课表 · 连接保留核验与重连修复</div>
+  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r22 · 简洁课表 · 仅 JSONBin 同步</div>
 </div>
 
 <div class="main">
@@ -579,242 +579,55 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
 
 <!-- ======= CLOUD CONFIG ======= -->
 <div class="sec" id="sec-cfg">
-  <div class="card" id="cf-sync-card">
-    <div class="ct">☁️ Cloudflare 自动同步（自行部署）</div>
-    <div class="alert alert-b" style="display:block;line-height:1.75;margin-top:10px">
-      <strong>连接说明：</strong>导出备份由你自愿选择，不是同步前置步骤；未提交的周反馈草稿仍需自行保留。每台设备只保留一个 Doit 页面。先在<strong>有最新进度的设备</strong>连接成功，再连接另一台。旧 JSONBin 与智谱中转不改；只在旧云端而本机没有的数据，此方案无法自动找回。
+  <div class="card" id="jsonbin-sync-card">
+    <div class="ct">☁️ JSONBin 云同步</div>
+    <div class="alert alert-b" style="display:block;line-height:1.85;margin-top:12px">
+      <strong>首次设置：手机先上传，平板再加入同一个云端。</strong><br>
+      ① 在 <a href="https://jsonbin.io" target="_blank" rel="noopener noreferrer">jsonbin.io</a> 注册／登录，进入 <a href="https://jsonbin.io/app/api-keys" target="_blank" rel="noopener noreferrer">API Keys</a>，复制自己的 <b>Master Key</b>。<br>
+      ② <b>手机（数据最新）</b>：在下方填 Master Key，Bin ID 留空，点「创建专用云端并首次同步」，等待「JSONBin 已回读确认」，再复制 Doit 连接码。<br>
+      ③ <b>平板</b>：填同一个 Master Key，把手机连接码粘到「加入已有云端」，点「连接并合并」。<b>平板不要再创建第二个云端。</b><br>
+      ④ 日常切设备：当前设备先点「同步并等待确认」，再到另一台点同一按钮；不要同时在两台编辑同一内容。
     </div>
-    <div style="margin:10px 0">
-      <label for="cf-url" style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">新同步 Worker 地址（不是智谱中转地址）</label>
-      <input id="cf-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://你的同步Worker.workers.dev" style="width:100%;box-sizing:border-box;font-size:16px;padding:9px;border:1.5px solid var(--border);border-radius:8px;background:var(--s2);color:var(--t)">
+    <div id="doit-exclusive-state" role="status" style="font-size:12px;line-height:1.7;margin:12px 0;overflow-wrap:anywhere"></div>
+    <div style="margin-bottom:12px">
+      <label for="cfg-api-key" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">JSONBin Master Key</label>
+      <input id="cfg-api-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="只粘贴到自己的浏览器，不要发到聊天里" style="box-sizing:border-box;width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;background:var(--s2);color:var(--t)">
+      <small style="display:block;color:var(--t3);line-height:1.6;margin-top:5px">密钥保存在本设备浏览器中，仅随同步请求发给 JSONBin。连接码不含密钥；不要把密钥、含密钥的截图或备份公开。</small>
     </div>
-    <div style="margin:10px 0">
-      <label for="cf-token" style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">同步密钥（与 Worker 的 DOIT_SYNC_TOKEN 完全一致）</label>
-      <input id="cf-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32–128 位字母、数字、下划线或连字符" style="width:100%;box-sizing:border-box;font-size:16px;padding:9px;border:1.5px solid var(--border);border-radius:8px;background:var(--s2);color:var(--t)">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:11px">
-        <button type="button" onclick="cfGenerateToken()" style="padding:6px 10px;border-radius:8px">🎲 生成随机密钥</button>
-        <label><input type="checkbox" onchange="document.getElementById('cf-token').type=this.checked?'text':'password'"> 显示密钥（请避开旁人）</label>
+    <div style="margin-bottom:12px">
+      <label for="cfg-bin-id" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Doit 专用 Bin ID（手机首次创建时留空）</label>
+      <input id="cfg-bin-id" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="创建后自动填写；也可填另一台同一专用 Bin ID" style="box-sizing:border-box;width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;background:var(--s2);color:var(--t)">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button type="button" id="jsonbin-create" onclick="cloudCreateBin()" style="padding:10px 12px;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-weight:700">手机：创建专用云端并首次同步</button>
+      <button type="button" id="jsonbin-copy" onclick="doitCopyConnection()" style="padding:10px 12px;border-radius:8px">复制 Doit 连接码</button>
+    </div>
+    <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px;margin-bottom:12px">
+      <label for="doit-connect-code" style="display:block;font-weight:700;font-size:12px;margin-bottom:7px">平板：加入手机已经建好的云端</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="doit-connect-code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴手机的 DOIT3:… 连接码" style="box-sizing:border-box;flex:1;min-width:160px;max-width:100%;font-size:16px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--s);color:var(--t)">
+        <button type="button" id="jsonbin-connect" onclick="doitConnectCode()" style="padding:9px 12px;border-radius:8px">连接并合并</button>
       </div>
-      <small style="color:var(--t3);line-height:1.5">密钥只填写在自己的 Worker Secret 和两台自己的浏览器中；不要发给别人，也不要写进 GitHub 文件。它保存在本机浏览器中，能使用该密钥的人可读写你的云端数据。</small>
+      <small style="display:block;line-height:1.65;color:var(--t3);margin-top:6px">先填上面的 Master Key。本按钮会一并核验保存密钥与连接码，再合并记录；不必另点保存，不会另建云端。</small>
     </div>
-    <details style="margin:10px 0;padding:9px 11px;background:var(--s2);border:1px solid var(--border);border-radius:9px;font-size:12px;line-height:1.6">
-      <summary style="cursor:pointer;font-weight:700;color:var(--p)">部署时复制代码（不含密钥）</summary>
-      <p style="margin:8px 0 4px">① 复制到新建的<strong>同步 Worker</strong>，不要替换智谱 Worker：</p>
-      <textarea id="cf-worker-code" readonly rows="4" style="width:100%;box-sizing:border-box;font:11px monospace">/*
-  Doit private sync service, Cloudflare Workers + D1.
-  No personal data or credentials are embedded in this file.
-
-  Required D1 binding: DB
-  Required Worker Secret: DOIT_SYNC_TOKEN (generate a random value in Doit)
-  Optional plain-text variable: ALLOWED_ORIGIN (default: the existing GitHub Pages origin).
-  Set up schema from D1初始化.sql before using /v1/sync.
-*/
-const DEFAULT_ALLOWED_ORIGIN = 'https://zmd123164.github.io';
-const MAX_DATA_CHARS = 1700000; // comfortably below D1's 2,000,000-byte row limit
-const MAX_BODY_BYTES = 1750000;
-const MAX_RAW_BYTES = 16000000;
-
-function commonHeaders(origin, allowed) {
-  const h = new Headers({
-    'Cache-Control': 'no-store, private',
-    'X-Content-Type-Options': 'nosniff',
-    'Vary': 'Origin',
-  });
-  if (origin &amp;&amp; origin === allowed) h.set('Access-Control-Allow-Origin', origin);
-  return h;
-}
-function responseJson(data, status, origin, allowed) {
-  const h = commonHeaders(origin, allowed);
-  h.set('Content-Type', 'application/json; charset=utf-8');
-  return new Response(JSON.stringify(data), {status, headers:h});
-}
-function sameToken(given, secret) {
-  if (typeof given !== 'string' || typeof secret !== 'string' || secret.length &lt; 32 || secret.length &gt; 128) return false;
-  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(secret);
-  if (a.byteLength !== b.byteLength) return false;
-  return crypto.subtle.timingSafeEqual(a, b);
-}
-function rowResponse(row) {
-  return {
-    revision: row.revision,
-    payload: row.payload || null,
-    sha256: row.sha256 || null,
-    rawBytes: row.raw_bytes || 0,
-    updatedAt: row.updated_at || 0,
-    encoding: row.payload ? 'gzip-base64' : null,
-  };
-}
-
-export default {
-  async fetch(request, env) {
-    const origin = request.headers.get('Origin');
-    const allowed = String(env.ALLOWED_ORIGIN || DEFAULT_ALLOWED_ORIGIN).replace(/\/+$/, '');
-    if (origin &amp;&amp; origin !== allowed) return responseJson({error:'origin_not_allowed'}, 403, origin, allowed);
-    const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
-    if (request.method === 'OPTIONS') {
-      const h = commonHeaders(origin, allowed);
-      h.set('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
-      h.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-      h.set('Access-Control-Max-Age', '600');
-      return new Response(null, {status:204, headers:h});
-    }
-    if (path === '/' &amp;&amp; request.method === 'GET') {
-      return responseJson({service:'Doit Cloudflare sync', version:1, message:'Worker is running. Configure D1 and the sync secret before connecting.'}, 200, origin, allowed);
-    }
-    if (path !== '/v1/sync' &amp;&amp; path !== '/v1/backup') return responseJson({error:'not_found'}, 404, origin, allowed);
-    if (!env.DB || typeof env.DOIT_SYNC_TOKEN !== 'string' || env.DOIT_SYNC_TOKEN.length &lt; 32) {
-      return responseJson({error:'worker_not_configured'}, 503, origin, allowed);
-    }
-    const auth = request.headers.get('Authorization') || '';
-    if (!auth.startsWith('Bearer ') || !sameToken(auth.slice(7), env.DOIT_SYNC_TOKEN)) {
-      return responseJson({error:'unauthorized'}, 401, origin, allowed);
-    }
-    try {
-      if (request.method === 'GET') {
-        if (path === '/v1/backup') {
-          const old = await env.DB.prepare('SELECT revision, payload, sha256, raw_bytes, updated_at FROM doit_sync_backup WHERE id = 1').first();
-          return responseJson(old ? rowResponse(old) : {revision:0,payload:null,sha256:null,rawBytes:0,updatedAt:0,encoding:null}, 200, origin, allowed);
-        }
-        const row = await env.DB.prepare('SELECT revision, payload, sha256, raw_bytes, updated_at FROM doit_sync_state WHERE id = 1').first();
-        if (!row) return responseJson({error:'database_not_initialized'}, 503, origin, allowed);
-        return responseJson(rowResponse(row), 200, origin, allowed);
-      }
-      if (request.method !== 'PUT' || path !== '/v1/sync') return responseJson({error:'method_not_allowed'}, 405, origin, allowed);
-      const declared = Number(request.headers.get('Content-Length') || 0);
-      if (declared &gt; MAX_BODY_BYTES) return responseJson({error:'payload_too_large'}, 413, origin, allowed);
-      const text = await request.text();
-      if (new TextEncoder().encode(text).byteLength &gt; MAX_BODY_BYTES) return responseJson({error:'payload_too_large'}, 413, origin, allowed);
-      let body;
-      try { body = JSON.parse(text); } catch (_) { return responseJson({error:'invalid_json'}, 400, origin, allowed); }
-      if (!body || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision &lt; 0 || body.expectedRevision &gt;= Number.MAX_SAFE_INTEGER ||
-          typeof body.payload !== 'string' || body.payload.length &lt; 4 || body.payload.length &gt; MAX_DATA_CHARS ||
-          !/^[A-Za-z0-9+/]*={0,2}$/.test(body.payload) || body.payload.length % 4 !== 0 ||
-          !/^[a-f0-9]{64}$/.test(body.sha256 || '') || !Number.isSafeInteger(body.rawBytes) || body.rawBytes &lt; 1 || body.rawBytes &gt; MAX_RAW_BYTES ||
-          body.encoding !== 'gzip-base64') {
-        return responseJson({error:'invalid_payload'}, 400, origin, allowed);
-      }
-      const expected = body.expectedRevision, at = Date.now();
-      // D1 executes this batch in a transaction. If another device wins the
-      // compare-and-set, both SELECT and UPDATE match zero rows: no partial
-      // current snapshot or misleading backup can be written.
-      const results = await env.DB.batch([
-        env.DB.prepare(`INSERT OR REPLACE INTO doit_sync_backup (id, revision, payload, sha256, raw_bytes, updated_at)
-          SELECT 1, revision, payload, sha256, raw_bytes, updated_at
-          FROM doit_sync_state WHERE id = 1 AND revision = ? AND revision &gt; 0`).bind(expected),
-        env.DB.prepare(`UPDATE doit_sync_state SET revision = revision + 1, payload = ?, sha256 = ?, raw_bytes = ?, updated_at = ?
-          WHERE id = 1 AND revision = ?`).bind(body.payload, body.sha256, body.rawBytes, at, expected),
-      ]);
-      const changed = results &amp;&amp; results[1] &amp;&amp; results[1].meta &amp;&amp; results[1].meta.changes;
-      if (changed !== 1) return responseJson({error:'revision_conflict'}, 409, origin, allowed);
-      return responseJson({revision:expected + 1, sha256:body.sha256, rawBytes:body.rawBytes, updatedAt:at}, 200, origin, allowed);
-    } catch (_) {
-      // Never log or return the token, payload, SQL bindings or user data.
-      return responseJson({error:'database_error'}, 503, origin, allowed);
-    }
-  }
-};
-</textarea>
-      <button type="button" onclick="cfCopyText('cf-worker-code')" style="padding:6px 10px;border-radius:8px">复制同步 Worker 代码</button>
-      <p style="margin:8px 0 4px">② 复制到新建 D1 数据库的 Console 执行：</p>
-      <textarea id="cf-schema-code" readonly rows="4" style="width:100%;box-sizing:border-box;font:11px monospace">-- Run this ONCE in the D1 database you create for Doit. It does not touch JSONBin.
-CREATE TABLE IF NOT EXISTS doit_sync_state (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  revision INTEGER NOT NULL DEFAULT 0,
-  payload TEXT,
-  sha256 TEXT,
-  raw_bytes INTEGER NOT NULL DEFAULT 0,
-  updated_at INTEGER NOT NULL DEFAULT 0
-);
-INSERT OR IGNORE INTO doit_sync_state (id, revision) VALUES (1, 0);
-CREATE TABLE IF NOT EXISTS doit_sync_backup (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  revision INTEGER NOT NULL,
-  payload TEXT,
-  sha256 TEXT,
-  raw_bytes INTEGER NOT NULL DEFAULT 0,
-  updated_at INTEGER NOT NULL DEFAULT 0
-);
-</textarea>
-      <button type="button" onclick="cfCopyText('cf-schema-code')" style="padding:6px 10px;border-radius:8px">复制 D1 初始化代码</button>
-      <p style="margin:6px 0">若 D1 界面不接受多条语句，请按部署指南分三条执行；不要删除表或清空数据。</p>
-    </details>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:11px 0">
-      <button type="button" id="cf-activate-button" onclick="cfManualSync()" style="padding:8px 12px;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:white;font-weight:700">立即同步并等待确认</button>
-      <button type="button" onclick="cfTestConnection()" style="padding:8px 12px;border-radius:8px;border:1px solid #60a5fa;background:#eff6ff;color:#1d4ed8">只读检查（可选，不同步）</button>
-    </div>
-    <p style="font-size:12px;line-height:1.7;margin:7px 0;color:var(--t2)">日常直接点“立即同步并等待确认”。连接尚未启用时，按钮会自行读取核验，再请你确认同一套服务；不需要先点只读检查。下方连接修复仅用于异常，不是下一步。</p>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;margin:8px 0"><input type="checkbox" id="cf-ack-backups" style="margin-top:4px"><span>本次同步前另存一份保护备份<strong>（可选）</strong>；不勾选也可连接、恢复和同步，不会自动下载文件。</span></label>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;margin:8px 0"><input type="checkbox" id="cf-ack-order" style="margin-top:4px"><span><strong>仅首次建立空云端时勾选：</strong>这台有最新进度；另一台应在最新设备完成同步后再连接。已有云端的日常同步不需要勾选。</span></label>
-    <div id="cf-test-result" role="status" style="font-size:12px;line-height:1.7;color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere">可直接同步；只读检查仅供诊断，不是同步前置步骤，也不修改旧 JSONBin。</div>
-    <details id="cf-reconnect-panel" style="margin-top:11px;padding:10px 12px;border:1px solid #f59e0b;border-radius:9px;background:#fffbeb;color:#92400e;font-size:12px;line-height:1.7;overflow-wrap:anywhere">
-      <summary style="cursor:pointer;font-weight:700">连接诊断与修复（仅连接异常时使用）</summary>
-      <div id="cf-reconnect-diagnostic" role="status" style="margin-top:8px;white-space:pre-wrap"></div>
-      <p style="margin:7px 0">只有页面提示连接无法保存、连接记录不一致时才用这里；日常不用打开，也不需要在同步前后各点一次。此入口仍会核验同一服务、合并并等待服务器确认，不清数据、不强制导出；云端为空、版本回退或真实冲突仍会停止。</p>
-      <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0"><input type="checkbox" id="cf-reconnect-ack" style="margin-top:5px"><span>我已私下与另一台核对：<strong>上方地址和密钥属于另一台当前正在使用的同一套 Doit 同步服务</strong>。备份由我自行决定；不把密钥发到聊天或截图中。</span></label>
-      <button type="button" id="cf-reconnect-button" onclick="r15ReconnectAndSync()" style="padding:9px 12px;border:1px solid #b45309;border-radius:8px;background:#92400e;color:#fff;font-weight:700;cursor:pointer">修复连接并同步</button>
-      <div id="cf-reconnect-result" role="status" aria-live="polite" style="margin-top:8px;white-space:pre-wrap">直接核验上方连接，合并本页、本机与云端记录，再核验连接确实保存，最后等待服务器确认。不要求先导出文件。备份仅在勾选可选项或手动点击导出时下载。修复后自动同步暂关，可在成功后开启。</div>
-    </details>
-    <div style="margin-top:12px;padding:10px 12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
-      <div id="cf-status" style="font-size:13px;font-weight:700">⚪ Cloudflare 同步尚未启用</div>
-      <div id="cf-detail" style="font-size:11px;line-height:1.6;color:var(--t2);white-space:pre-wrap;margin-top:4px"></div>
-      <div id="cf-recovery" hidden style="margin-top:10px;padding:10px;border:1px solid #fbbf24;border-radius:8px;background:#fffbeb;color:#92400e">
-        <b style="font-size:12px">本机保存/页面冲突处理</b>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;margin:7px 0"><button type="button" onclick="r9DownloadSafety()" style="padding:8px">可选：导出本机保护备份</button><button type="button" id="cf-recover-button" onclick="r13RecoverAndSync()" style="padding:8px">② 核验并恢复同步</button></div>
-        <small style="line-height:1.6">只合并本页与本机记录，核验后解除暂停；不会清空或直接覆盖云端。导出备份可选。若确有其他页面正在编辑，请先结束编辑。</small>
-      </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
-        <button type="button" id="cf-auto-button" onclick="cfToggleAuto()" style="padding:6px 10px;border-radius:8px">暂停自动同步</button>
-        <button type="button" data-cf-active onclick="cfDownloadPrevious('dashboard')" style="padding:6px 10px;border-radius:8px">下载云端上一版仪表盘</button>
-        <button type="button" data-cf-active onclick="cfDownloadPrevious('srs')" style="padding:6px 10px;border-radius:8px">下载云端上一版记忆卡</button>
-        <button type="button" data-cf-active onclick="cfReturnToJsonBin()" style="padding:6px 10px;border-radius:8px">切回旧 JSONBin</button>
-      </div>
-      <div style="font-size:10px;color:var(--t3);line-height:1.6;margin-top:7px">自动同步需网页运行且网络可达；切设备前请手动同步并等服务器确认。Cloudflare 有免费额度和容量上限，不是无限免费。错题图片和未提交反馈草稿仍仅在本机；同时修改同一内容可能冲突，需定期备份。云端 gzip 不是加密；不要公开备份或密钥。</div>
-    </div>
-  </div>
-  <div class="card" id="legacy-jsonbin-card">
-    <details><summary style="cursor:pointer;font-weight:700;color:var(--t)">旧 JSONBin 设置（保留配置；Cloudflare 启用时停用）</summary>
-    <div class="ct" style="margin-top:10px">☁️ 云同步设置（JSONBin.io）</div><div class="alert alert-b" style="margin-top:12px;line-height:1.8;display:block"><strong>🔒 Doit独立存储与专用云端</strong><div id="doit-exclusive-state">现有历史先复制保留，以后Doit与index各存各的。index不改。</div><div>首次：本台点同步诊断创建专用私有云端；完整同步后复制连接码给另一台Doit。连接码不含密钥。</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button onclick="cloudCreateBin()" style="padding:8px 12px;border-radius:8px;border:1.5px solid #2563eb;background:#2563eb;color:#fff;font-weight:700;cursor:pointer">🆕 创建Doit专用云端</button><button onclick="doitCopyConnection()" style="padding:8px 12px;border-radius:8px;cursor:pointer">📋 复制Doit连接码</button></div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"><input id="doit-connect-code" placeholder="另一台Doit连接码（DOIT3:…）" style="flex:1;min-width:180px;max-width:100%;font-size:16px;padding:8px;box-sizing:border-box"><button onclick="doitConnectCode()" style="padding:8px">连接并合并</button></div><small>不要把原共用Bin直接填回来。大数据自动无损分片；本机即时保存；开启自动同步后，修改约45秒无新操作时合批上传；连续操作约3分钟会尝试一次。页面在前台时约10分钟检查一次，切回页面也会适度检查。切换设备前请点「立即上传」并等确认。</small></div>
-    <div class="alert alert-b" style="flex-direction:column;gap:6px;line-height:1.9">
-      <strong>📋 使用步骤：</strong>
-      1. 访问 <a href="https://jsonbin.io" target="_blank" style="color:var(--p);font-weight:600">jsonbin.io</a> 注册免费账号<br>
-      2. 进入 <strong>Account Settings → API Keys</strong>，复制 Master Key<br>
-      3. 粘贴到下方「API Key」栏，点「🆕 自动创建 Bin」<br>
-      4. <strong style="color:#dc2626">另一台设备：必须填入完全相同的 API Key + Bin ID，再点「💾 保存配置」</strong><br>
-      5. <strong style="color:#166534">两台设备使用同一云端</strong>：切换前在当前设备点「立即上传」并等待确认，再在另一台点「同步合并」。<br>
-      <span style="color:#dc2626;font-weight:600">⚠️ 必须用 Safari/Chrome 等浏览器直接打开本文件。App 内置预览窗口禁止联网，永远无法同步！</span>
-    </div>
-    <div style="margin-bottom:11px">
-      <label style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">API Key（Secret Key）</label>
-      <input id="cfg-api-key" type="password" placeholder="$2b$10$xxxxxxxx…" style="width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;background:var(--s2);color:var(--t);outline:none;font-family:monospace"/>
-      <div style="font-size:10px;color:var(--t3);margin-top:2px">仅存于本设备 localStorage，不会上传</div>
-    </div>
-    <div style="margin-bottom:11px">
-      <label style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Bin ID</label>
-      <div style="display:flex;gap:7px">
-        <input id="cfg-bin-id" type="text" placeholder="Doit专用Bin ID；本台创建或粘贴DOIT3连接码" style="flex:1;min-width:0;padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;background:var(--s2);color:var(--t);outline:none;font-family:monospace"/>
-        <button onclick="cloudCreateBin()" style="padding:8px 12px;border-radius:8px;border:1.5px solid var(--p);background:var(--pl);color:var(--p);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">🆕 自动创建</button>
-      </div>
-    </div>
-    <div style="margin-bottom:14px;display:flex;align-items:center;gap:8px">
-      <input type="checkbox" id="cfg-auto-sync" style="width:15px;height:15px;cursor:pointer"/>
-      <label for="cfg-auto-sync" style="font-size:12px;color:var(--t2);cursor:pointer">自动合批同步（更改开关后点「保存配置」）</label>
-    </div>
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.7;margin-bottom:12px"><input type="checkbox" id="cfg-auto-sync" style="margin-top:4px"><span>开启自动合批同步（更改后点「保存配置」）。默认关闭，以便先核对两台记录；约45秒无新操作后合批，持续修改约3分钟尝试一次。学习记忆卡或正在输入时暂缓，回到仪表盘后再同步。</span></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn-p" onclick="saveCfg()" style="flex:1">💾 保存配置</button>
-      <button onclick="cloudSave(false,true)" style="padding:8px 14px;border-radius:7px;border:1.5px solid var(--p);background:var(--pl);color:var(--p);font-size:12px;font-weight:600;cursor:pointer">☁️ 立即上传</button>
-      <button onclick="cloudLoad()" style="padding:8px 14px;border-radius:7px;border:1.5px solid var(--g);background:#f0fdf4;color:var(--gd);font-size:12px;font-weight:600;cursor:pointer">🔄 同步合并（拉取+上传）</button>
-      <button onclick="syncDiagnose()" style="padding:8px 14px;border-radius:7px;border:1.5px solid #fbbf24;background:#fffbeb;color:#b45309;font-size:12px;font-weight:600;cursor:pointer">🩺 同步诊断</button>
+      <button type="button" onclick="saveCfg()" style="padding:10px 12px;border-radius:8px">保存配置（不等于已上传）</button>
+      <button type="button" id="jsonbin-sync" onclick="manualSync()" style="padding:10px 12px;border-radius:8px;border:1px solid #15803d;background:#15803d;color:#fff;font-weight:700">同步并等待确认</button>
+      <button type="button" onclick="syncDiagnose()" style="padding:10px 12px;border-radius:8px">同步诊断</button>
     </div>
-    <div id="diag-result" style="display:none;margin-top:12px;padding:11px 13px;background:#0f172a;color:#e2e8f0;border-radius:9px;font-size:11px;line-height:1.9;font-family:monospace;white-space:pre-wrap;word-break:break-all"></div>
-    <div style="margin-top:14px;padding:11px 13px;background:var(--s2);border-radius:9px;border:1px solid var(--border)">
-      <div style="font-size:12px;font-weight:700;color:var(--t);margin-bottom:6px">当前状态</div>
-      <div style="font-size:13px;font-weight:700" id="sync-status-big">⚪ 未配置</div>
-      <div id="sync-err-line" style="font-size:10px;color:#b45309;margin-top:4px;line-height:1.5"></div>
-      <button type="button" onclick="syncRetryNow()" style="margin-top:6px;padding:6px 12px;border-radius:999px;border:1.5px solid #f59e0b;background:#fffbeb;color:#b45309;font-size:11px;font-weight:800;cursor:pointer">🔄 立即重试同步</button>
+    <div id="diag-result" role="status" style="display:none;margin-top:12px;padding:11px;background:#0f172a;color:#e2e8f0;border-radius:9px;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere"></div>
+    <div style="margin-top:14px;padding:12px;background:var(--s2);border-radius:9px;border:1px solid var(--border)">
+      <div id="sync-status-big" role="status" aria-live="polite" style="font-size:14px;font-weight:700">⚪ 尚未设置 JSONBin</div>
+      <div id="sync-err-line" style="font-size:12px;color:#b45309;margin-top:6px;line-height:1.7;overflow-wrap:anywhere"></div>
+      <div id="local-save-status" role="status" style="font-size:12px;line-height:1.7;margin-top:6px"></div>
       <div class="small muted" id="srs-sync-line" style="margin-top:6px"></div>
-      <div style="font-size:10px;color:var(--t3);margin-top:5px;line-height:1.6">✅ 同步先读取并合并云端，再上传；JSONBin 不提供原子并发锁，同时在两台设备修改同一内容仍可能冲突。<br>📲 为节省请求，修改会合批；切换设备前请点「立即上传」，等显示已确认，再在另一台点「同步合并」。<br>⚠️ 错题图片仅保存在本设备；请定期导出本机备份。JSONBin 免费请求为一次性额度，用完后改网页不能恢复。</div>
+      <div id="local-save-recovery" hidden style="margin-top:9px">
+        <button type="button" onclick="doitRecoverLocal()" style="padding:9px;border-radius:8px">核验并合并本页与本机记录</button>
+        <button type="button" onclick="r9DownloadSafety()" style="padding:9px;border-radius:8px">可选：导出本机保护备份</button>
+      </div>
+      <small style="display:block;font-size:11px;line-height:1.8;color:var(--t3);margin-top:10px">本机保存、JSONBin 回读确认、另一台实际收到，是三个不同结果。请在平板打开卡片和复习位置核对。<br>只使用一个专用主 Bin；数据较大时程序可能另建私有分片，请勿手动删分片。本功能不提供原子并发锁。请求额度、容量与收费以 JSONBin 账户显示为准。<br>网页需在可联网的正常浏览器中运行；某些 App 文件预览会限制联网。不要清除网站数据。错题图片和未提交反馈草稿仍仅在本机；云端压缩不是加密，建议自行保留备份。</small>
     </div>
-    </details>
   </div>
   <div class="card">
     <div class="ct">🤖 AI 功能设置（OCR识别 / 批改 / 周反馈）</div>
@@ -1328,64 +1141,62 @@ function normalizeForIdMerge(o){
    Copy historical values once, without deleting or editing their sources.
    Existing scsyd_* memory/session keys are already Doit-only and stay unchanged. */
 var _doitScopeError='',_doitScopeMarks=null,_doitPreparing=false;
+var _jsonbinSetupRequired=true,_jsonbinConfigRaw=null,_jsonbinInFlight=0,_jsonbinWriteGuard=null,_jsonbinSetupNote='';
+var _localStoreBlocked=false,_localConflict=false,_localError='',_localObservedDashboard=null,_localChangeSeq=0;
+
 function doitScopeMarks(){if(_doitScopeMarks)return _doitScopeMarks;try{_doitScopeMarks=JSON.parse(localStorage.getItem('doit2026_scope_migrations_v1')||'{}');}catch(e){_doitScopeMarks={};}return _doitScopeMarks;}
 function doitMarkScope(key){var m=doitScopeMarks();m[key]=Date.now();localStorage.setItem('doit2026_scope_migrations_v1',JSON.stringify(m));}
 function doitReadStore(key,old){
   var raw=null;try{raw=localStorage.getItem(key);if(raw!==null)return raw;if(doitScopeMarks()[key])return null;raw=localStorage.getItem(old);if(raw!==null){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('副本校验失败');}doitMarkScope(key);return raw;}catch(e){_doitScopeError='Doit独立副本未能完整保存；原程序数据未改动，已暂停同步。请先导出备份，不要清除网站数据。';return raw;}
 }
 function doitLoadCloudCfg(){
-  try{var own=localStorage.getItem(CLOUD_KEY_STORE);if(own)return JSON.parse(own);}catch(e){_doitScopeError='Doit独立云配置无法读取；没有改动原配置。';}
-  var old={};try{if(!doitScopeMarks()[CLOUD_KEY_STORE])old=JSON.parse(localStorage.getItem('gk2026_cloud')||'{}');}catch(e){}
-  var cfg={apiKey:old.apiKey||'',binId:'',autoSync:!!old.autoSync,legacySourceBinId:old.binId||'',exclusiveScope:1,lastSyncTs:0};
-  try{localStorage.setItem(CLOUD_KEY_STORE,JSON.stringify(cfg));doitMarkScope(CLOUD_KEY_STORE);}catch(e){_doitScopeError='Doit独立云配置未能保存；原配置未改动，已暂停同步。';}return cfg;
+  // Retain historical storage verbatim. Loading this release is not permission
+  // to reactivate an old key, destination or automatic-sync preference.
+  let own={},old={};
+  try{_jsonbinConfigRaw=localStorage.getItem(CLOUD_KEY_STORE);own=JSON.parse(_jsonbinConfigRaw||'{}');if(!doitPlain(own))own={};}catch(e){own={};}
+  try{old=JSON.parse(localStorage.getItem('gk2026_cloud')||'{}');}catch(e){}
+  const source=String(own.legacySourceBinId||old.binId||'').toLowerCase();
+  if(own.jsonbinOnlySetup===1&&own.exclusiveScope===1){_jsonbinSetupRequired=false;return Object.assign({},own,{legacySourceBinId:source,autoSync:own.autoSync===true});}
+  _jsonbinSetupRequired=true;
+  return {apiKey:'',binId:'',autoSync:false,legacySourceBinId:source,exclusiveScope:1,lastSyncTs:0};
 }
 function doitProtectRequest(url,options){
-  if(r20UnboundCloudPending()&&new URL(url,location.href).hostname==='api.jsonbin.io')throw splitError('原 Cloudflare 连接记录缺失，本机仍有待同步内容；已阻止改用旧服务。请核对原地址和密钥后使用 Cloudflare 主同步按钮，不要清除本机。','DOIT_CF_CONNECTION_MISSING');
-  var method=String(options&&options.method||'GET').toUpperCase(),source=CLOUD.legacySourceBinId;
-  if(!source||method==='GET'||method==='HEAD'||method==='OPTIONS')return;
-  var u=new URL(url,location.href),id=u.pathname.split('/')[3];if(u.hostname==='api.jsonbin.io'&&id&&id.toLowerCase()===String(source).toLowerCase())throw splitError('已拦截对旧共用Bin的写入：Doit只能使用专用云端，index原记录不会被改写。','DOIT_FOREIGN_BIN');
-}
-async function doitImportLegacyCloud(){
-  var source=CLOUD.legacySourceBinId;if(!source||CLOUD.legacySourceCopiedAt)return;
-  var r=await fetchWithTimeout('https://api.jsonbin.io/v3/b/'+source+'/latest',{headers:{'X-Master-Key':CLOUD.apiKey}},15000);if(!r.ok)throw await syncHttpError(r,'只读复制旧云端',0);var j=await r.json();if(!Object.prototype.hasOwnProperty.call(j,'record'))throw splitError('旧云端读取不完整；未创建新云端，原数据未改动。');
-  var remote=await gzUnpack(j.record,source),guard=0;while(remote&&!remote.logs&&!remote.checks&&!remote.srs&&remote.record&&guard++<5)remote=await gzUnpack(remote.record,source);
-  try{localStorage.setItem('doit2026_legacy_cloud_copy_v1',JSON.stringify({source:source,at:Date.now()}));}catch(_qe){}
-  if(remote&&(remote.logs||remote.checks||remote.srs)){
-    var imgs={};(D.wq||[]).forEach(function(q){if(q.imgData&&q.imgData!=='[img]')imgs[q.id]=q.imgData;});var merged=mergeData(D,remote);Object.keys(merged).forEach(function(k){Object.defineProperty(D,k,{value:merged[k],writable:true,enumerable:true,configurable:true});});dropLegacyDayKeys();syncSnapshot();if(D.wq)D.wq=D.wq.map(function(q){return Object.assign({},q,{imgData:imgs[q.id]||(q.imgData==='[img]'?null:q.imgData)||null});});localStorage.setItem(KEY,JSON.stringify(D));
-    if(remote.srs&&remote.srs.cards){var local=null;try{local=JSON.parse(r13ReadLocalSrs(SRS_LS_KEY)||'null');}catch(e){}var m=mergeSrs(local,remote.srs);if(m){r13SetLocalSrs(SRS_LS_KEY,JSON.stringify(m));r13SetLocalSrs(SRS_LS_KEY+'_backup',JSON.stringify(m));try{document.getElementById('memory-frame').contentWindow.postMessage({type:'SRS_RELOAD'},'*');}catch(e){}}}
-  }
-  CLOUD.legacySourceCopiedAt=Date.now();saveCloudCfg(CLOUD);
+  const u=new URL(url,location.href);if(u.hostname!=='api.jsonbin.io')return;
+  const method=String(options&&options.method||'GET').toUpperCase();
+  let saved;try{const raw=localStorage.getItem(CLOUD_KEY_STORE);if(raw!==_jsonbinConfigRaw)throw Error('changed');saved=JSON.parse(raw||'{}');}catch(e){throw jsonbinError('JSONBin 配置尚未核验保存；请核对下方配置，没有改用历史连接。','JSONBIN_CONFIG_CHANGED');}
+  if(saved.jsonbinOnlySetup!==1||!saved.apiKey||saved.apiKey!==CLOUD.apiKey||saved.binId!==CLOUD.binId||saved.exclusiveScope!==1)throw jsonbinError('请先明确保存本次 JSONBin 配置；历史配置不会自动启用。','JSONBIN_SETUP_REQUIRED');
+  const id=u.pathname.split('/')[3],source=CLOUD.legacySourceBinId;
+  if(source&&id&&id.toLowerCase()===String(source).toLowerCase())throw jsonbinError('已拦截访问原共用 Bin；请使用 Doit 专用云端。','DOIT_FOREIGN_BIN');
+  if(!['GET','HEAD','OPTIONS'].includes(method)&&_jsonbinWriteGuard&&!r9SameGuard(_jsonbinWriteGuard))throw jsonbinError('压缩或上传准备期间本机又有修改；尚未提交旧快照，请稍后同步。','LOCAL_CHANGED',true);
 }
 async function doitPrepareCloud(silent){
-  if(_r14ReconnectBusy)return false;
-  if(cfIsActive()){if(!silent)showToast('Cloudflare 同步启用中；旧 JSONBin 保留但不会连接。','orange');return false;}
-  if(_doitPreparing){_pendingSave=true;_markSyncPending(true);return false;}
   try{
-    if(_doitScopeError)throw splitError(_doitScopeError,'DOIT_LOCAL_COPY');
-    if(CLOUD.binId){if(CLOUD.legacySourceBinId&&CLOUD.binId.toLowerCase()===CLOUD.legacySourceBinId.toLowerCase())throw splitError('这是原程序的共用Bin，Doit不会写入。请创建Doit专用云端或粘贴另一台的Doit连接码。','DOIT_FOREIGN_BIN');return true;}
-    if(!CLOUD.apiKey){if(!silent)showToast('请在Doit设置中填写自己的Master Key；不需要发给任何人。','orange');return false;}
-    if(!CLOUD.exclusiveCreationApproved){
-      if(silent){_pendingSave=true;_markSyncPending(true);setSyncStatus('pending');return false;}
-      if(!confirm('为Doit创建独立的私有云端？\n\nindex页面、本机记录、原配置和原Bin都不改。已有历史数据完整复制给Doit，以后各存各的；不会猜测删除旧记录。\n\n可复用现有Master Key。程序自动新建专用Bin，大数据自动保存为私有分片。另一台Doit只需连接一次新连接码（不含密钥），不要再各自创建。\n\n是否继续？'))return false;
-      CLOUD.exclusiveCreationApproved=true;saveCloudCfg(CLOUD);
-    }
-    _doitPreparing=true;setSyncStatus('saving');try{await doitImportLegacyCloud();}catch(_legErr){throw _legErr;}
-    var saved=await splitCreate({_doitExclusive:1,kind:'doit-exclusive-initializing',at:Date.now()},'Doit dedicated private root');
-    CLOUD.binId=saved.id;CLOUD.exclusiveScope=1;CLOUD.lastSyncTs=0;CLOUD.splitApprovedBin=saved.id;delete CLOUD.splitActiveBin;_splitObserved=null;_pulledOnce=false;_lastPullOk=0;_pendingSave=true;_markSyncPending(true);saveCloudCfg(CLOUD);
-    var persisted=JSON.parse(localStorage.getItem(CLOUD_KEY_STORE)||'{}');if(persisted.binId!==saved.id)throw splitError('专用云端已分配，但本机配置未能保存。请复制页面的Doit连接码保留，原数据未删除。','DOIT_LOCAL_COPY');
-    var el=document.getElementById('cfg-bin-id');if(el)el.value=CLOUD.binId;doitRenderScope();return true;
-  }catch(e){_syncFail(e,'Doit独立连接');if(!silent)showToast('未完成独立连接；本机与原程序数据保留。'+syncSafeMessage(e.message),'orange');return false;}finally{_doitPreparing=false;}
+    if(_doitScopeError)throw jsonbinError(_doitScopeError,'DOIT_LOCAL_COPY');
+    if(CLOUD.jsonbinOnlySetup!==1||!CLOUD.apiKey||!CLOUD.binId){if(!silent)showToast('先在手机填 Master Key 并创建专用云端；平板填同一 Key 并加入手机连接码。','orange');return false;}
+    if(!/^[a-f0-9]{24}$/i.test(CLOUD.binId))throw jsonbinError('Bin ID 应为24位字符；也可使用手机的 DOIT3 连接码。','JSONBIN_BIN_ID');
+    doitProtectRequest('https://api.jsonbin.io/v3/b/'+CLOUD.binId+'/latest',{});return true;
+  }catch(e){_syncFail(e,'JSONBin 配置');if(!silent)showToast(syncSafeMessage(e.message),'orange');return false;}
 }
-function doitConnectionCode(){return /^[a-f0-9]{24}$/i.test(CLOUD.binId||'')&&CLOUD.binId!==CLOUD.legacySourceBinId?'DOIT3:'+CLOUD.binId:'';}
-async function doitCopyConnection(){var code=doitConnectionCode();if(!code){showToast('先在本台创建Doit专用云端，并等待完整同步成功。','orange');return;}try{await navigator.clipboard.writeText(code);showToast('已复制Doit连接码（不含密钥）');}catch(e){prompt('复制Doit连接码（不含密钥）；另一台仍使用自己的Master Key',code);}}
+function doitConnectionCode(){return CLOUD.jsonbinOnlySetup===1&&/^[a-f0-9]{24}$/i.test(CLOUD.binId||'')&&CLOUD.binId!==CLOUD.legacySourceBinId?'DOIT3:'+CLOUD.binId:'';}
+async function doitCopyConnection(){
+  const code=doitConnectionCode();if(!code){showToast('先在手机创建并同步专用云端。','orange');return false;}
+  try{await navigator.clipboard.writeText(code);showToast('已复制连接码（不含 Master Key）；平板不要另建云端。');}catch(e){prompt('复制连接码；平板另填同一个 Master Key。',code);}return true;
+}
 async function doitConnectCode(){
-  if(_r14ReconnectBusy)return false;
-  if(cfIsActive()){showToast('请先明确切回旧 JSONBin，再使用旧连接码。','orange');return false;}
-  var el=document.getElementById('doit-connect-code'),text=(el&&el.value||'').trim(),id=text.replace(/^DOIT3:/i,'');if(!/^[a-f0-9]{24}$/i.test(id)){showToast('请粘贴另一台Doit的连接码。','orange');return false;}if(CLOUD.legacySourceBinId&&id.toLowerCase()===CLOUD.legacySourceBinId.toLowerCase()){showToast('这是旧共用Bin，不能作为Doit独立云端。','orange');return false;}
-  if(!confirm('连接另一台Doit的专用云端并合并本机记录？不会修改index原配置或原Bin。'))return false;
-  CLOUD.binId=id.toLowerCase();CLOUD.exclusiveScope=1;CLOUD.lastSyncTs=0;CLOUD.splitApprovedBin=id;delete CLOUD.splitActiveBin;_splitObserved=null;_pulledOnce=false;_lastPullOk=0;saveCloudCfg(CLOUD);_clearSyncHold();document.getElementById('cfg-bin-id').value=id;doitRenderScope();return cloudLoad(false,true);
+  jsonbinEndConfigEdit();
+  if(jsonbinBusy()){showToast('有同步或导入正在进行，请稍候。','orange');return false;}
+  try{
+    const key=document.getElementById('cfg-api-key').value.trim(),text=document.getElementById('doit-connect-code').value.trim(),id=text.replace(/^DOIT3:/i,'').toLowerCase();
+    jsonbinValidateSelection(key,id,true);
+    if(!confirm('加入手机的这个 Doit 专用云端并合并本机记录？\n不会另建云端，也不会清空本机。手机应已先完成同步。'))return false;
+    jsonbinStoreSelection(key,id,document.getElementById('cfg-auto-sync').checked);
+    document.getElementById('cfg-bin-id').value=id;doitRenderScope();return await cloudLoad(false,true);
+  }catch(e){_lastSyncErr=syncSafeMessage(e.message);setSyncStatus('pending');showToast(_lastSyncErr,'orange');return false;}
 }
-function doitRenderScope(){var el=document.getElementById('doit-exclusive-state');if(!el)return;el.textContent=_doitScopeError||('本机：Doit独立副本，原程序数据不改。云端：'+(CLOUD.binId?'已分配Doit专用Bin；是否完整上传以同步诊断为准。':'尚未创建。先在本台点“同步诊断”创建专用云端；另一台用连接码接入。'));}
+function doitRenderScope(){
+  const el=document.getElementById('doit-exclusive-state');if(!el)return;
+  el.textContent=_doitScopeError||_jsonbinSetupNote||(_jsonbinSetupRequired?'本版首次使用需重新填写 JSONBin 配置；历史连接原样留在本机，但不会自动连接。本机卡片、进度和课表未清除。':CLOUD.binId?'已指定一个 Doit 专用主 Bin。配置已保存不代表已上传；请等待 JSONBin 回读确认，再核对另一台实际收到的卡片。':'尚未创建云端。只在数据最新的手机上创建一次；平板用手机连接码加入。');
+}
 
 const KEY='doit2026_dashboard_v1';
 function ld(){try{const r=doitReadStore(KEY,'gk2026v3');if(r)return JSON.parse(r);}catch(e){}
@@ -1415,29 +1226,16 @@ function dropLegacyDayKeys(){
   try{ Object.keys(D).forEach(k=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(k)) delete D[k]; }); delete D.dayTs; }catch(e){}
 }
 function sv(){
-  if(cfIsActive()){
-    if(_doitScopeError){_cfHold=true;_cfError='独立存储异常，请先导出备份。';cfPaint();return false;}
-    try{cfAssertStable();}
-    catch(e){
-      if(_cfMultiTabConflict){_cfError='本页修改尚未写入本机。请点“核验并恢复同步”合并；导出备份可选。';cfPaint();showToast('本页修改未保存，请点核验并恢复同步','orange');}
-      else{cfMarkStorageFailure();showToast('本机保存未确认：不要关闭页面，先导出备份','orange');}
-      return false;
-    }
-    stampDiff();
-    try{const text=JSON.stringify(D);localStorage.setItem(KEY,text);if(localStorage.getItem(KEY)!==text)throw Error('verify');_cfObservedDashboard=text;}
-    catch(e){cfMarkStorageFailure();showToast('本机保存未确认：不要关闭页面，先导出备份','orange');return false;}
-    return cfMarkDirty();
-  }
-  if(_doitScopeError){_pendingSave=true;_markSyncPending(true);setSyncStatus('pending');return false;}
-  stampDiff();
   try{
-    const text=JSON.stringify(D);localStorage.setItem(KEY,text);if(localStorage.getItem(KEY)!==text)throw Error('verify');_cfObservedDashboard=text;
-    localStorage.setItem('doit_sync_pending_v1','1');if(localStorage.getItem('doit_sync_pending_v1')!=='1')throw Error('pending');
-  }catch(e){_pendingSave=true;setSyncStatus('pending');showToast('本机保存未确认，请先导出备份','orange');return false;}
-  _pendingSave=true;
-  if(CLOUD.apiKey&&CLOUD.binId)queueCloudSave();return true;
+    if(_doitScopeError)throw r9Fail(_doitScopeError,'blocked');
+    localAssertDashboard();stampDiff();const g=r9ReadGuard(),text=JSON.stringify(D);
+    r9WriteChecked([[KEY,text],['doit_sync_pending_v1','1']],g);_localObservedDashboard=text;_localChangeSeq++;
+    if(!_r13MemoryFailureOnly&&!_localConflict){_localStoreBlocked=false;_localError='';}
+    _pendingSave=true;localPaintSave();if(CLOUD.apiKey&&CLOUD.binId)queueCloudSave();return true;
+  }catch(e){localRecordFailure(e);_pendingSave=true;showToast('本机保存尚未确认；请保留当前页面，不要清除网站数据。','orange');return false;}
 }
 let D=ld();
+try{_localObservedDashboard=localStorage.getItem(KEY);}catch(e){}
 syncSnapshot();
 
 // 🧱 重复判断推理周自动迁移（用户反馈第1周没学好）
@@ -2529,10 +2327,7 @@ window.train11LoadScoreForm=function(){
  ['paper','earned','max','limit','used','method','grading','weak'].forEach(function(k){var el=document.getElementById('train11-score-'+k);if(el)el.value=r?r[k]:(k==='max'?'100':k==='method'?'full':k==='grading'?'estimate':'');});
 };
 function train11ScoreMessage(text,bad){var el=document.getElementById('train11-score-message');if(el){el.textContent=text;el.style.color=bad?'#b91c1c':'#166534';}}
-function train11AssertScoreReady(){
- r9AssertReady(false);
- if(localStorage.getItem(KEY)!==_cfObservedDashboard||localStorage.getItem(CF_SYNC_CFG_KEY)!==_cfObservedCfg)throw Error('本页与本机存档或配置不同；请先分别备份并处理冲突，未写入成绩。');
-}
+function train11AssertScoreReady(){r9AssertReady(false);localAssertDashboard();}
 async function train11CommitScore(value,remove){
  if(_train11ScoreBusy)throw Error('上一条成绩仍在保存，请稍候。');
  _train11ScoreBusy=true;
@@ -2545,12 +2340,11 @@ async function train11CommitScore(value,remove){
   var g=r9ReadGuard(),candidate=r9StampUnsaved(r9Dashboard(JSON.parse(g.model))),key=r.date+'|'+TRAIN11_SCORE_PREFIX+r.subject;
   candidate.landingProg=candidate.landingProg||{};var prev=candidate.landingProg[key];
   candidate.landingProg[key]={note:JSON.stringify(r),ts:Math.max(Date.now(),(Number((prev||{}).ts)||0)+1)};
-  var text=JSON.stringify(candidate);r9WriteChecked([[KEY,text],[cfIsActive()?CF_SYNC_DIRTY_KEY:'doit_sync_pending_v1','1']],g);
+  var text=JSON.stringify(candidate);r9WriteChecked([[KEY,text],['doit_sync_pending_v1','1']],g);
   Object.keys(D).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(candidate,k))delete D[k];});
   Object.keys(candidate).forEach(function(k){Object.defineProperty(D,k,{value:candidate[k],writable:true,enumerable:true,configurable:true});});
-  syncSnapshot();_cfObservedDashboard=text;
-  if(cfIsActive()){_cfDirty=true;_cfChangeSeq++;_cfView='pending';cfPaint();cfQueue();}
-  else{_pendingSave=true;setSyncStatus(CLOUD.apiKey&&CLOUD.binId?'pending':'none');if(CLOUD.apiKey&&CLOUD.binId)queueCloudSave();}
+  syncSnapshot();_localObservedDashboard=text;
+  _pendingSave=true;setSyncStatus(CLOUD.apiKey&&CLOUD.binId?'pending':'none');if(CLOUD.apiKey&&CLOUD.binId)queueCloudSave();
   safeRun(renderSchedule);safeRun(window.renderLanding);safeRun(renderPlanGap);
   return {localSaved:true,key:key,record:r};
  }finally{_train11ScoreBusy=false;}
@@ -5665,13 +5459,17 @@ function downloadText(text,filename){
 // 跨设备：在另一台设备打开同一HTML，填入相同Key+BinID，点「从云端恢复」即可
 
 const CLOUD_KEY_STORE = 'doit2026_cloud_v1';
-function loadCloudCfg(){
-  const cfg=doitLoadCloudCfg();
-  // Do not persistently rewrite the old service's saved preference or secret.
-  // A missing Cloudflare destination with pending work is NOT a switch request.
-  return r20UnboundCloudPending()?Object.assign({},cfg,{autoSync:false}):cfg;
+function loadCloudCfg(){return doitLoadCloudCfg();}
+function saveCloudCfg(cfg,explicit){
+  const raw=JSON.stringify(cfg),g=r9ReadGuard();
+  if(!explicit&&g.slots[CLOUD_KEY_STORE]!==_jsonbinConfigRaw)throw jsonbinError('同步设置已被其他页面修改；没有自动选择或覆盖，请在本页重新核对并保存。','JSONBIN_CONFIG_CHANGED');
+  if(_jsonbinWriteGuard&&!r9SameGuard(_jsonbinWriteGuard))throw jsonbinError('上传期间本机又有修改；尚未确认全部同步。','LOCAL_CHANGED',true);
+  const expected=r9WriteChecked([[CLOUD_KEY_STORE,raw]],g);
+  if(expected[CLOUD_KEY_STORE]!==raw||localStorage.getItem(CLOUD_KEY_STORE)!==raw)throw jsonbinError('同步配置未能回读保存；没有确认上传。','JSONBIN_CONFIG_WRITE');
+  _jsonbinConfigRaw=raw;_jsonbinSetupRequired=cfg.jsonbinOnlySetup!==1;
+  if(_jsonbinWriteGuard)_jsonbinWriteGuard.slots=Object.assign({},expected);
+  return true;
 }
-function saveCloudCfg(cfg){try{localStorage.setItem(CLOUD_KEY_STORE,JSON.stringify(cfg));}catch(e){}}
 let CLOUD=loadCloudCfg();
 
 // ==== 记忆卡进度同步（10/20 加）：差分进度很小，直接随学习记录一起上云 ====
@@ -5685,7 +5483,7 @@ function renderSrsStatus(){
   if(!m){ el.textContent='记忆卡进度：本机还没有记录（打开记忆卡收一次卡后自动生成）'; return; }
   const dt=new Date(m.savedAt||0);
   const kb=((localStorage.getItem(SRS_LS_KEY)||'').length/1024).toFixed(0);
-  el.textContent='记忆卡进度：'+(m.savedAt?((dt.getMonth()+1)+'/'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')):'--')+' 已保存 · 版本 rev '+(m.rev||0)+' · 约 '+kb+'KB'+(cfIsActive()?'（本机已保存；Cloudflare 压缩包超限时会暂停，不裁剪）':r20UnboundCloudPending()?'（本机已保存；原 Cloudflare 连接缺失，尚未上传，不会改用旧同步服务）':'（本机已保存；云端超单条预算时采用自动分片）');
+  el.textContent='记忆卡进度：'+(m.savedAt?((dt.getMonth()+1)+'/'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')):'--')+' 已保存 · 版本 rev '+(m.rev||0)+' · 约 '+kb+'KB'+'（这是本机保存状态；JSONBin 是否确认请看同步状态）';
 }
 /* A round is identified separately from card ids: an "again" card can occupy many slots. */
 function chooseStudySession(a,b,resetAt){
@@ -6045,7 +5843,6 @@ let _cloudTimer=0,_cloudDirtyAt=0;
 const DOIT_SAVE_IDLE_MS=45000,DOIT_SAVE_MAX_MS=180000,DOIT_POLL_MS=600000,DOIT_FOCUS_POLL_MS=60000;
 function cancelQueuedCloudSave(){clearTimeout(_cloudTimer);_cloudTimer=0;_cloudDirtyAt=0;}
 function queueCloudSave(){
-  if(cfIsActive()){cfMarkDirty();return;}
   _pendingSave=true;_markSyncPending(true);
   if(CLOUD.apiKey&&CLOUD.binId)setSyncStatus(_netOnline()?'pending':'offline');
   if(!CLOUD.apiKey||!CLOUD.binId||!CLOUD.autoSync||_syncHold||DOIT_ID_BLOCKED||_pageLeaving){cancelQueuedCloudSave();return;}
@@ -6067,16 +5864,12 @@ function stripImgs(data){
 }
 
 
-async function fetchWithTimeout(url, options={}, timeoutMs=13000){
-  const legacy=new URL(url,location.href).hostname==='api.jsonbin.io';
-  if(legacy&&(cfIsActive()||_r14ReconnectBusy))throw Error('Cloudflare 模式或安全重连期间不会请求或改写旧 JSONBin。');
-  doitProtectRequest(url,options);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  if(legacy)_cfLegacyInFlight++;
-  try { return await fetch(url, { ...options, signal: controller.signal }); }
-  catch(err) { if(err.name==='AbortError')throw new Error('网络超时（会保留本地数据并自动重试）');throw err; }
-  finally{clearTimeout(timer);if(legacy)_cfLegacyInFlight--;}
+async function fetchWithTimeout(url,options={},timeoutMs=13000){
+  doitProtectRequest(url,options);const isJsonbin=new URL(url,location.href).hostname==='api.jsonbin.io';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);if(isJsonbin)_jsonbinInFlight++;
+  try{return await fetch(url,{...options,signal:controller.signal});}
+  catch(e){if(e.name==='AbortError')throw jsonbinError('网络超时；本机记录保留，尚未确认同步。','JSONBIN_TIMEOUT',true);throw e;}
+  finally{clearTimeout(timer);if(isJsonbin)_jsonbinInFlight--;}
 }
 
 // 云端记录压缩：JSONBin 免费版单条记录上限 100KB，整包 gzip 后再 base64 存放
@@ -6389,7 +6182,7 @@ async function splitRead(head,owner){
     if(raw.length!==p[2])throw splitError('分片缓存长度不符；未合并。');all.set(raw,at);at+=raw.length;splitRemember(p[1],p[0],p[2],owner);
   }
   if(await splitHash(all)!==head.sha256)throw splitError('完整数据SHA-256校验失败；没有采用半份数据。');var obj;try{obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(all));}catch(e){throw splitError('完整分片不是有效JSON；未合并。');}
-  if(owner===CLOUD.binId){CLOUD.splitActiveBin=CLOUD.binId;saveCloudCfg(CLOUD);}return obj;
+  if(owner===CLOUD.binId)CLOUD.splitActiveBin=CLOUD.binId;return obj;
 }
 async function syncReadRoot(record){
   var obj=await gzUnpack(record),guard=0;while(obj&&!obj.logs&&!obj.checks&&!obj.srs&&obj.record&&guard++<5)obj=await gzUnpack(obj.record);
@@ -6535,153 +6328,54 @@ function _syncFail(e,label){
   setSyncStatus('pending');_scheduleSyncRetry();
 }
 async function cloudSave(silent=true,force=false){
-  if(_r14ReconnectBusy)return false;
-  if(cfIsActive())return cfSync(!silent);
-  if(!silent)cancelQueuedCloudSave();
+  if(!silent){jsonbinEndConfigEdit();cancelQueuedCloudSave();_clearSyncHold();}
   if(force&&_splitAutoTimer){clearTimeout(_splitAutoTimer);_splitAutoTimer=0;}
-  if(!silent)_clearSyncHold();
-  if(DOIT_ID_BLOCKED||(_syncHold&&silent)){_pendingSave=true;_markSyncPending(true);setSyncStatus('pending');return false;}
+  if(_syncing||_pullBusy||_doitPreparing||_r9ImportBusy||(_syncHold&&silent)||_pageLeaving)return false;
   if(!await doitPrepareCloud(silent))return false;
-  if(!CLOUD.apiKey||!CLOUD.binId)return false;
-  if(_pageLeaving){_pendingSave=true;_markSyncPending(true);return false;}
-  stampDiff();
-  if(_syncing||_pullBusy){_pendingSave=true;_markSyncPending(true);return false;}
   if(!_netOnline()){_pendingSave=true;_markSyncPending(true);setSyncStatus('offline');_scheduleSyncRetry();return false;}
-  _syncing=true;var needPush=true,failed=false,deferred=false,confirmed=false;
+  _syncing=true;let confirmed=false,captured=null;
   try{
-    var justPulled=false;
-    if(!_pulledOnce){var okPull=await _pullAll(true);if(!okPull||!_pulledOnce){failed=true;return false;}justPulled=true;}
-    var now=Date.now();
-    if(!force&&CLOUD.splitActiveBin===CLOUD.binId&&now-_lastSaveTs<20000){_pendingSave=true;deferred=true;setSyncStatus('pending');if(!_splitAutoTimer)_splitAutoTimer=setTimeout(function(){_splitAutoTimer=0;cloudSave(true,true);},20050-(now-_lastSaveTs));return false;}
-    if(!force&&now-_lastSaveTs<2500){_pendingSave=true;deferred=true;setTimeout(function(){cloudSave(true,true);},2600);return false;}
-    if(!justPulled){await pullMergeForSave();_syncReadOk();}
-    _lastSaveTs=now;_pendingSave=false;_markSyncPending(true);
-    var payload=stripImgs(D);payload._doitExclusive=1;
-    try{var srsRaw=localStorage.getItem(SRS_LS_KEY);if(srsRaw)payload.srs=JSON.parse(r13DecodeLocal(srsRaw));}catch(e){}
-    if(payload.srs)payload.srs=normalizeForIdMerge(payload.srs);
-    // If the freshly-read complete remote snapshot is semantically identical,
-    // no PUT or part creation is needed. Never skip when comparison fails.
-    var unchanged=false;
-    try{unchanged=!!(_syncLatestRemote&&doitCloudEquivalent(payload,_syncLatestRemote));}catch(e){unchanged=false;}
-    if(unchanged){
-      _syncPackInfo={transport:'unchanged',sent:false,rootConfirmed:true};
-      confirmed=true;needPush=false;CLOUD.lastSyncTs=Date.now();saveCloudCfg(CLOUD);_syncOk();
-      setSyncStatus(_pendingSave?'pending':'ok');
-      if(!silent)showToast('☁️ 云端与本机一致，无需重复上传');return true;
-    }
-    setSyncStatus('saving');
-    var useSplit=CLOUD.splitActiveBin===CLOUD.binId||(_splitObserved&&_splitObserved.owner===CLOUD.binId&&splitHead(_splitObserved.record));
-    var body='',bodyBytes=0;
-    if(!useSplit){body=JSON.stringify(await gzPack(payload));bodyBytes=new TextEncoder().encode(body).length;useSplit=bodyBytes>SYNC_SAFE_BODY_BYTES;}
-    else _syncPackInfo={transport:'split-v1',rawBytes:new TextEncoder().encode(JSON.stringify(payload)).length,sent:false,rootConfirmed:false};
-    if(_pageLeaving)return false;
-    if(useSplit){await splitCommit(payload,silent);}
+    jsonbinAssertLocalReady();setSyncStatus('loading');await pullMergeForSave();jsonbinAssertLocalReady();
+    setSyncStatus('saving');r9WriteChecked([['doit_sync_pending_v1','1']],r9ReadGuard());
+    const g=r9ReadGuard(),payload=jsonbinPayload(g);captured={seq:_localChangeSeq};_jsonbinWriteGuard=g;_pendingSave=false;
+    const unchanged=!!(_syncLatestRemote&&doitCloudEquivalent(payload,_syncLatestRemote));let useSplit=false;
+    if(unchanged)_syncPackInfo={transport:'unchanged',sent:false,rootConfirmed:true};
     else{
-      if(_syncPackInfo)_syncPackInfo.sent=true;
-      var response=await fetchWithTimeout(`https://api.jsonbin.io/v3/b/${CLOUD.binId}`,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':CLOUD.apiKey,'X-Bin-Versioning':'false'},body:body},15000);
-      if(!response.ok)throw await syncHttpError(response,'PUT',bodyBytes);
-      var acceptedRecord=JSON.parse(body);_splitObserved={owner:CLOUD.binId,record:acceptedRecord,fingerprint:await splitFingerprint(acceptedRecord)};
+      useSplit=CLOUD.splitActiveBin===CLOUD.binId||(_splitObserved&&_splitObserved.owner===CLOUD.binId&&splitHead(_splitObserved.record));let body='',bodyBytes=0;
+      if(!useSplit){body=JSON.stringify(await gzPack(payload));bodyBytes=new TextEncoder().encode(body).length;useSplit=bodyBytes>SYNC_SAFE_BODY_BYTES;}
+      else _syncPackInfo={transport:'split-v1',rawBytes:new TextEncoder().encode(JSON.stringify(payload)).length,sent:false,rootConfirmed:false};
+      if(!r9SameGuard(g)||_pageLeaving)throw jsonbinError('准备上传期间本机又有更改；旧快照尚未提交，请稍后同步。','LOCAL_CHANGED',true);
+      if(useSplit)await splitCommit(payload,silent);
+      else{
+        if(_syncPackInfo)_syncPackInfo.sent=true;
+        const r=await fetchWithTimeout('https://api.jsonbin.io/v3/b/'+CLOUD.binId,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':CLOUD.apiKey,'X-Bin-Versioning':'false'},body:body},15000);if(!r.ok)throw await syncHttpError(r,'PUT',bodyBytes);
+        const j=await r.json(),sent=JSON.parse(body),fingerprint=await splitFingerprint(sent);
+        if(!j||!Object.prototype.hasOwnProperty.call(j,'record')||await splitFingerprint(j.record)!==fingerprint)throw jsonbinError('JSONBin 上传回执与本次数据不一致；尚未确认同步。','JSONBIN_ACK',true);
+        const actual=await splitRawRoot();if(await splitFingerprint(actual)!==fingerprint)throw jsonbinError('JSONBin 回读内容与本次上传不同；可能有另一台同时更新，本机保留待合并。','JSONBIN_READBACK',true);
+        _splitObserved={owner:CLOUD.binId,record:sent,fingerprint:fingerprint};if(_syncPackInfo)_syncPackInfo.rootConfirmed=true;
+      }
     }
-    confirmed=true;needPush=false;CLOUD.lastSyncTs=Date.now();saveCloudCfg(CLOUD);_syncOk();
-    setSyncStatus(_pendingSave?'pending':'ok');
-    if(!silent)showToast(useSplit?'☁️ 已确认云端包含完整分片数据':'☁️ 服务器已确认本次上传成功');return true;
+    confirmed=true;
+    if(!r9SameGuard(_jsonbinWriteGuard)||_pageLeaving){_pendingSave=true;_markSyncPending(true);_lastSyncErr='JSONBin 已确认上一批；期间本机有新修改，尚未全部同步。';setSyncStatus('pending');if(!silent)showToast(_lastSyncErr,'orange');return false;}
+    const next=Object.assign({},CLOUD,{lastSyncTs:Date.now()});saveCloudCfg(next);CLOUD=next;
+    const finalGuard=r9ReadGuard();r9WriteChecked([['doit_sync_pending_v1',null]],finalGuard);_pendingSave=false;_syncOk();_lastSaveTs=Date.now();r9ImportConfirmed(captured);
+    setSyncStatus('ok');if(!silent)showToast(unchanged?'JSONBin 回读确认：云端已有相同完整内容。':'JSONBin 已回读确认本次上传；请再到另一台核对。');return true;
   }catch(e){
-    if(e&&e.code==='DOIT_ID_REVIEW'){holdSrsIdentityCloud(e);return false;}
-    failed=true;_syncFail(e,'上传');
-    if(!silent)showToast('⚠️ 未上传成功；本地已保存，'+(_syncHold?'请看同步诊断后手动重试':'将自动重试')+'：'+syncSafeMessage(e&&e.message||'网络错误'),'orange');
-    return false;
-  }finally{
-    _syncing=false;
-    if(deferred){_pendingSave=true;_markSyncPending(true);}
-    else if(confirmed&&_pendingSave){_markSyncPending(true);if(CLOUD.autoSync)queueCloudSave();}
-    else if(needPush||failed){_pendingSave=true;_markSyncPending(true);if(!_syncHold&&!DOIT_ID_BLOCKED)_scheduleSyncRetry();}
-  }
+    if(e&&e.code==='DOIT_ID_REVIEW')holdSrsIdentityCloud(e);_syncFail(e,confirmed?'确认本机同步状态':'JSONBin 同步');
+    if(!silent)showToast('尚未确认同步：'+syncSafeMessage(e.message),'orange');return false;
+  }finally{_jsonbinWriteGuard=null;_syncing=false;if(_pendingSave&&!_syncHold&&CLOUD.autoSync)_scheduleSyncRetry();localPaintSave();r9PaintImport();}
 }
-async function cloudLoad(silent,manual,seedResponse){
-  if(_r14ReconnectBusy)return false;
-  if(cfIsActive())return cfSync(manual===true||!silent);
-  var explicit=manual===true||!silent;if(explicit)_clearSyncHold();
-  if(DOIT_ID_BLOCKED||(_syncHold&&!explicit)){_pendingSave=true;_markSyncPending(true);setSyncStatus('pending');return false;}
-  if(!await doitPrepareCloud(!explicit))return false;
-  if(!CLOUD.apiKey||!CLOUD.binId){if(!silent)showToast('请先填写API Key和Bin ID','orange');return false;}
-  if(_syncing||_pullBusy){_pendingSave=true;_markSyncPending(true);return false;}
-  if(!_netOnline()){_pendingSave=true;_markSyncPending(true);setSyncStatus('offline');_scheduleSyncRetry();return false;}
-  var merged=false;_syncing=true;setSyncStatus('loading');
-  try{merged=await _pullAll(silent,seedResponse);}finally{_syncing=false;}
-  if(!merged)return false;
-  return await cloudSave(!explicit,true);
-}
+async function cloudLoad(silent,manual,seedResponse){return await cloudSave(!(manual===true||!silent),true);}
 async function syncDiagnose(){
-  if(cfIsActive())return cfTestConnection();
-  var el=document.getElementById('diag-result');el.style.display='block';var lines=[];
-  function log(s){lines.push(s);el.textContent=lines.join('\n');}
-  log('🩺 同步诊断 · 2026-11-02-sync3（无损自动分片检查）');
-  log('1. 配置：Key '+(CLOUD.apiKey?'已填写（不显示）':'未填写')+'；Bin ID '+(CLOUD.binId?'已填写（不显示）':'未填写'));
-  if(location.protocol==='about:'||location.href.startsWith('about:srcdoc')){log('当前是离线预览。请下载文件后在浏览器或原站点打开；本地数据不要清除。');return false;}
-  _clearSyncHold();if(!await doitPrepareCloud(false)){log('   尚未完成Doit独立连接。'+(_lastSyncErr||''));return false;}
-  log('   Doit独立配置；index原记录、原配置和原Bin不改。');
-  if(!CLOUD.apiKey||!CLOUD.binId){log('配置不完整。请在本设备保存已有配置；不需要把密钥发给任何人。');return false;}
-  if(_syncing||_pullBusy){log('已有同步正在进行；本次没有重复发起请求，请等结束后再诊断。');return false;}
-  _syncPackInfo=null;_splitCache=Object.create(null);_splitVerified=Object.create(null);_splitCacheBytes=0;log('2. 读取云端（GET）…');
-  var response;
-  try{
-    response=await fetchWithTimeout(`https://api.jsonbin.io/v3/b/${CLOUD.binId}/latest`,{headers:{'X-Master-Key':CLOUD.apiKey}});
-    if(!response.ok)throw await syncHttpError(response,'GET',0);
-    var json=await response.clone().json(),remote=await syncReadRoot(json.record),guard=0;
-    while(remote&&!remote.logs&&remote.record&&guard++<5)remote=remote.record;
-    log('   GET成功，只代表可读取，不代表可更新。');
-    function summary(o){return '记录'+(o.logs||[]).length+'条 / '+((o.logs||[]).reduce(function(n,l){return n+(+l.duration||0);},0)/60).toFixed(1)+'小时 / 打卡'+Object.values(o.checks||{}).filter(Boolean).length+'项';}
-    log('   云端：'+summary(remote||{}));log('   本机：'+summary(D));
-  }catch(e){_syncFail(e,'诊断读取');log('   ❌ '+syncSafeMessage(e&&e.message||'网络错误'));log('本地记录不受影响；没有执行上传。');return false;}
-  log('3. 合并到本机，再上传（PUT）…');
-  var ok=await cloudLoad(true,true,response);
-  if(_syncPackInfo&&_syncPackInfo.transport==='split-v1'){
-    var si=_syncPackInfo;
-    log('   完整数据 '+si.rawBytes+'字节；分 '+(si.parts||'待定')+'片。每片完整JSON上限90000字节（含Base64和元信息），不是只算压缩流。');
-    log('   本轮新建 '+(si.createdParts||0)+'片，复用 '+(si.reusedParts||0)+'片；本轮新建片最大 '+(si.maxPartBodyBytes||0)+'字节。');
-    log('   '+(si.rootConfirmed?'✅ 完整分片和主目录已确认。':(si.sent?'主目录已发送，但尚未获得完整确认。':'主目录尚未切换；失败不会合并半份数据。'))+(si.noChange?'云端已有同份数据，无需重复写入。':''));
-    if(si.legacyBackupSaved)log('   首次切换前的原主记录已完整保留在私有备份中。本专用Bin保留副本；index的原Bin未改动。');
-  }else if(_syncPackInfo&&_syncPackInfo.transport==='unchanged'){
-    log('   ✅ 刚读取的云端内容与本机一致，本轮没有重复上传。');
-  }else if(_syncPackInfo){
-    log('   '+(_syncPackInfo.sent?'实际上传JSON：':'待上传JSON（未发送）：')+_syncPackInfo.bodyBytes+'字节；gzip '+_syncPackInfo.gzipBytes+'字节；原文 '+_syncPackInfo.rawBytes+'字节。');
-    log('   '+_syncPackInfo.codec+'，标准gzip兼容旧解码器，未删减学习内容。');
-    if(_syncPackInfo.layout==='builtin-source')log('   同一份数据：原布局 '+_syncPackInfo.originalBodyBytes+'字节 → 内置ID归组 '+_syncPackInfo.bodyBytes+'字节。所有记录和字段保留；卡片库、私卡和学习队列顺序不变。');
-    log('   完整JSON安全预算 '+_syncPackInfo.safeBodyBytes+'字节；'+(_syncPackInfo.marginBytes>=0?'余量 '+_syncPackInfo.marginBytes:'超出 '+(-_syncPackInfo.marginBytes))+'字节。');
-  }
-  if(_syncPackWarning)log('   '+_syncPackWarning);
-  if(ok)log((_syncPackInfo&&_syncPackInfo.transport==='unchanged'?'   ✅ 云端已含相同内容，本轮未发PUT。':(_syncPackInfo&&_syncPackInfo.transport==='split-v1'?'   ✅ 已确认云端含本轮完整数据。':'   ✅ 服务器已确认本次PUT成功。'))+(_pendingSave?'另有新改动待补传。':''));
-  else {log('   ❌ 没有获得上传成功确认。'+(_lastSyncErr?' '+_lastSyncErr:''));log(_syncHold?((_syncHold.status===0&&/本机容量预检/.test(_lastSyncErr))?'本次在本机容量预检停止，没有发起PUT；全部内容仍保留，没有裁剪笔记、会话或存档。不是新的HTTP错误，也不会循环重试。':'已停止对这个非瞬时HTTP错误的循环重试；本地仍标记待同步。处理服务端原因后可点「立即上传」手动重试。'):'本地仍保留待同步；网络恢复后自动补传。');}
-  if(!ok&&/403/.test(_lastSyncErr))log('403可能涉及记录容量、权限或请求额度；以以上服务端message为准，不能仅凭403判定原因。');
-  return ok;
+  jsonbinEndConfigEdit();const el=document.getElementById('diag-result');el.style.display='block';
+  el.textContent='JSONBin 同步诊断\n配置保存在本机不等于上传成功；正在读取、合并、上传并回读核对…';
+  const ok=await cloudSave(false,true),info=_syncPackInfo||{};
+  el.textContent='JSONBin 同步诊断\n密钥：'+(CLOUD.apiKey?'已填写（不显示）':'未填写')+'；专用主 Bin：'+(CLOUD.binId?'已填写（不显示）':'未填写')+'\n本机保存：'+(_localStoreBlocked||_localConflict?'尚未核验，请保留当前页面':'当前未检测到保存阻断')+'\n'+(ok?'✅ JSONBin 已回读确认本轮完整内容。':'⚠️ 本轮尚未确认同步。'+(_lastSyncErr?' '+_lastSyncErr:''))+(info.transport==='split-v1'?'\n无损私有分片：'+info.parts+'片；主目录'+(info.rootConfirmed?'已回读核对':'未确认'):'')+'\n另一台是否实际收到，必须在另一台打开相应卡片和复习位置核对；本页无法代替验收。';return ok;
 }
 
 let _lastSaveTs=0;
 // 上传前先拉取云端并合并进本机，防止用旧数据覆盖另一台设备刚保存的改动
-async function pullMergeForSave(){
-  const g=await fetchWithTimeout(`https://api.jsonbin.io/v3/b/${CLOUD.binId}/latest`,{headers:{'X-Master-Key':CLOUD.apiKey}});
-  if(!g.ok) throw await syncHttpError(g,'GET',0);
-  const j=await g.json();
-  let remote=await syncReadRoot(j.record);
-  let guard=0;
-  while(remote&&!remote.logs&&remote.record&&guard<5){remote=remote.record;guard++;}
-  _syncLatestRemote=remote;
-  if(!remote||(!remote.logs&&!remote.checks&&!remote.srs)) return;   // 云端为空：直接上传本机
-  const localWqImgs={};
-  (D.wq||[]).forEach(q=>{if(q.imgData&&q.imgData!=='[img]') localWqImgs[q.id]=q.imgData;});
-  const merged=mergeData(D,remote);
-  Object.keys(merged).forEach(k=>{Object.defineProperty(D,k,{value:merged[k],writable:true,enumerable:true,configurable:true});}); dropLegacyDayKeys(); syncSnapshot();
-  if(D.wq) D.wq=D.wq.map(q=>({...q,imgData:localWqImgs[q.id]||(q.imgData==='[img]'?null:q.imgData)||null}));
-  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
-  if(remote.srs&&remote.srs.cards){
-    let localSrs=null; try{ localSrs=JSON.parse(r13ReadLocalSrs(SRS_LS_KEY)||'null'); }catch(e){}
-    const ms=mergeSrs(localSrs, remote.srs);
-    if(ms){
-      try{ r13SetLocalSrs(SRS_LS_KEY,JSON.stringify(ms)); r13SetLocalSrs(SRS_LS_KEY+'_backup',JSON.stringify(ms)); }catch(e){}
-      try{ document.getElementById('memory-frame').contentWindow.postMessage({type:'SRS_RELOAD'},'*'); }catch(e){}
-    }
-  }
-}
+async function pullMergeForSave(){await jsonbinReadAndMerge();_pulledOnce=true;_syncReadOk();}
 
 // ---- 双向合并：取两边并集，谁都不会覆盖谁 ----
 // 解决「平板学了3小时，手机一同步还是0」：以前是云端整体覆盖本地，
@@ -6914,92 +6608,20 @@ function mergeData(local,remote){
 }
 
 
-window.syncRetryNow=function(){
-  if(cfIsActive())return cfManualSync();
-  try{ clearTimeout(_retryTimer); _retryTimer=0; }catch(e){}
-  _syncFails=0; _pendingSave=true;
-  if(!_netOnline()){ setSyncStatus('offline'); showToast('现在没有网络，联网后会自动补传','orange'); return; }
-  setSyncStatus('loading');
-  cloudSave(false,true);
-};
+window.syncRetryNow=function(){return cloudSave(false,true);};
 async function manualSync(){
-  if(cfIsActive())return cfManualSync();
-  if(!CLOUD.apiKey || !CLOUD.binId){
-    try{ goTab('cfg', document.querySelectorAll('.tb')[4]); }catch(e){}
-    showToast('请先配置云同步的 API Key 与 Bin ID','orange');
-    return;
-  }
-  if(!_netOnline()){ setSyncStatus('offline'); showToast('现在没有网络，联网后会自动补传','orange'); return; }
-  showToast('⏳ 正在同步合并…');
-  try{ await cloudLoad(false); }
-  catch(e){ showToast('⚠️ 这次没连上（本地数据安全，稍后自动重试）：'+((e&&e.message)||'网络错误'),'orange'); }
+  jsonbinEndConfigEdit();if(!CLOUD.apiKey||!CLOUD.binId||CLOUD.jsonbinOnlySetup!==1){try{goTab('cfg',document.querySelector('.tb[onclick*="cfg"]'));}catch(e){}showToast('先保存 JSONBin 配置；手机创建一次，平板加入同一个连接码。','orange');return false;}
+  return await cloudSave(false,true);
 }
 
 async function _pullAll(silent,seedResponse,passive){
-  if(DOIT_ID_BLOCKED)return false;          // 真正拉取+合并（内部防重，不占全局锁）
-  if(!CLOUD.apiKey||!CLOUD.binId) return false;
-  if(_pullBusy) return false;
-  _pullBusy=true;
+  if(_pullBusy||DOIT_ID_BLOCKED)return false;_pullBusy=true;
   try{
-    const r=seedResponse||await fetchWithTimeout(`https://api.jsonbin.io/v3/b/${CLOUD.binId}/latest`,{
-      headers:{'X-Master-Key':CLOUD.apiKey}
-    });
-    if(!r.ok) throw await syncHttpError(r,'GET',0);
-    const json=await r.json();
-    let remote=await syncReadRoot(json.record);
-    // 兼容旧版双重包裹的数据：{record:{record:{logs:...}}}，逐层解开
-    let guard=0;
-    while(remote&&!remote.logs&&remote.record&&guard<5){remote=remote.record;guard++;}
-    _syncLatestRemote=remote;
-    if(!remote||!remote.logs&&!remote.checks&&!remote.srs){_pulledOnce=true;_syncReadOk();if(!silent)showToast('云端暂无数据；本机尚待上传','orange');_pendingSave=true;return true;}
-    // 保留本地错题图片
-    const localWqImgs={};
-    (D.wq||[]).forEach(q=>{if(q.imgData&&q.imgData!=='[img]') localWqImgs[q.id]=q.imgData;});
-    // ⭐ 双向合并（不再整体覆盖），合并结果回传云端，两边数据都不丢
-    _pulledOnce=true;
-    const merged=mergeData(D,remote);
-    Object.keys(merged).forEach(k=>{Object.defineProperty(D,k,{value:merged[k],writable:true,enumerable:true,configurable:true});}); dropLegacyDayKeys(); syncSnapshot();
-    if(D.wq) D.wq=D.wq.map(q=>({...q,imgData:localWqImgs[q.id]||(q.imgData==='[img]'?null:q.imgData)||null}));
-    try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
-    if(remote.srs && remote.srs.cards){
-      let localSrs=null; try{ localSrs=JSON.parse(r13ReadLocalSrs(SRS_LS_KEY)||'null'); }catch(e){}
-      const merged=mergeSrs(localSrs, remote.srs);
-      if(merged){
-        try{ r13SetLocalSrs(SRS_LS_KEY,JSON.stringify(merged)); r13SetLocalSrs(SRS_LS_KEY+'_backup',JSON.stringify(merged)); }catch(e){}
-        try{ document.getElementById('memory-frame').contentWindow.postMessage({type:'SRS_RELOAD'},'*'); }catch(e){}
-        if(!silent)showToast('✅ 记忆卡进度已与云端合并（按卡取并集，互不覆盖）');
-        renderSrsStatus();
-      }
-    }
-    _syncReadOk();
-    if(passive){
-      // A poll is read-only when the cloud already contains every semantic value.
-      // If merging contributes a local change, keep it pending and upload it.
-      var equivalent=false;
-      try{equivalent=doitCloudEquivalent(doitCurrentEnvelope(),remote);}catch(e){equivalent=false;}
-      if(!equivalent)_pendingSave=true;
-      _markSyncPending(!!_pendingSave);setSyncStatus(_pendingSave?'pending':'ok');
-    }else{
-      _pendingSave=true;          // explicit merge is followed by an upload
-      _markSyncPending(true);setSyncStatus('pending');
-    }
-    if(!silent)showToast('已合并到本机，尚待服务器确认上传');
-    // 全量刷新：课表、计时记录、当日进度、统计页（若打开）
-    renderSchedule();renderTLog();updateDayProgress(ds(curDate));safeRun(window.renderLanding);
-    try{
-      if(document.getElementById('sec-stat')?.classList.contains('on')){
-        renderStats();renderPie();renderBar();renderProgBars();renderHeatmap();renderAllLogs();
-      }
-    }catch(e){}
-    return true;
-  }catch(e){
-    if(e&&e.code==='DOIT_ID_REVIEW'){holdSrsIdentityCloud(e);return false;}
-    _syncFail(e,'读取云端');
-    if(!silent) showToast('⚠️ 读取未成功；本地数据不受影响，'+(_syncHold?'请查看诊断后手动重试':'将自动重试')+'：'+syncSafeMessage(e&&e.message||'网络错误'),'orange');
-    return false;
-  }finally{
-    _pullBusy=false;
-  }
+    await jsonbinReadAndMerge(seedResponse);_pulledOnce=true;_syncReadOk();
+    const equivalent=_syncLatestRemote&&doitCloudEquivalent(doitCurrentEnvelope(),_syncLatestRemote);
+    if(!passive||!equivalent)_pendingSave=true;_markSyncPending(_pendingSave);setSyncStatus(_pendingSave?'pending':'configured');return true;
+  }catch(e){if(e&&e.code==='DOIT_ID_REVIEW')holdSrsIdentityCloud(e);_syncFail(e,'读取与本机合并');if(!silent)showToast('尚未同步：'+syncSafeMessage(e.message),'orange');return false;}
+  finally{_pullBusy=false;}
 }
 
 
@@ -7014,68 +6636,53 @@ function doitCloudComparable(input){
     if(x.srs.session){delete x.srs.session.updatedAt;delete x.srs.session.rev;}
     x.srs.cards.sort(function(a,b){return String(a.id).localeCompare(String(b.id));});
   }
+  if(x.session){delete x.session.updatedAt;delete x.session.rev;}
   ['deletedLogs','deletedWqCats'].forEach(function(k){if(Array.isArray(x[k]))x[k].sort();});
   if(x.tomb)['wq','notes','corrections'].forEach(function(k){if(Array.isArray(x.tomb[k]))x.tomb[k].sort();});
   return splitCanon(x);
 }
 function doitCloudEquivalent(a,b){return doitCloudComparable(a)===doitCloudComparable(b);}
-function doitCurrentEnvelope(){
-  var p=stripImgs(D);p._doitExclusive=1;
-  var raw=localStorage.getItem(SRS_LS_KEY);if(raw)p.srs=normalizeForIdMerge(JSON.parse(r13DecodeLocal(raw)));
-  return p;
-}
+function doitCurrentEnvelope(){return jsonbinPayload(r9ReadGuard());}
 var _doitPollRunning=false,_doitPollLast=0;
 async function doitPollVisible(foreground){
-  if(_r14ReconnectBusy)return false;
-  if(cfIsActive())return cfPoll(foreground);
-  if(document.hidden||!CLOUD.autoSync||!CLOUD.apiKey||!CLOUD.binId||
-     !_netOnline()||_pageLeaving||_syncHold||DOIT_ID_BLOCKED||_pendingSave||_syncing||_pullBusy||_doitPollRunning)return false;
-  var now=Date.now();if(_doitPollLast&&now-_doitPollLast<(foreground?DOIT_FOCUS_POLL_MS:DOIT_POLL_MS))return false;_doitPollLast=now;_doitPollRunning=true;
-  var owner=CLOUD.binId,key=CLOUD.apiKey;
+  if(document.hidden||!CLOUD.autoSync||!CLOUD.apiKey||!CLOUD.binId||CLOUD.jsonbinOnlySetup!==1||!_netOnline()||_pageLeaving||_syncHold||DOIT_ID_BLOCKED||_pendingSave||jsonbinBusy()||doitMemoryVisible()||doitEditorActive())return false;
+  const now=Date.now();if(_doitPollLast&&now-_doitPollLast<(foreground?DOIT_FOCUS_POLL_MS:DOIT_POLL_MS))return false;_doitPollLast=now;_doitPollRunning=true;
   try{
-    var r=await fetchWithTimeout('https://api.jsonbin.io/v3/b/'+owner+'/latest',{headers:{'X-Master-Key':key}},15000);
-    if(!r.ok)throw await syncHttpError(r,'自动检查云端',0);
-    var j=await r.clone().json();if(!Object.prototype.hasOwnProperty.call(j,'record'))throw splitError('云端记录读取不完整。');
-    var fingerprint=await splitFingerprint(j.record);
-    if(CLOUD.binId!==owner||CLOUD.apiKey!==key||_pendingSave||_syncing||_pullBusy||_pageLeaving)return false;
-    if(_splitObserved&&_splitObserved.owner===owner&&_splitObserved.fingerprint===fingerprint)return true;
-    _syncing=true;setSyncStatus('loading');var ok;
-    try{ok=await _pullAll(true,r,true);}finally{_syncing=false;}
-    if(ok&&_pendingSave&&CLOUD.autoSync)queueCloudSave();
-    return ok;
-  }catch(e){_syncFail(e,'自动检查云端');return false;}
-  finally{_doitPollRunning=false;}
+    jsonbinAssertLocalReady();const g=r9ReadGuard(),owner=CLOUD.binId;
+    const r=await fetchWithTimeout('https://api.jsonbin.io/v3/b/'+owner+'/latest',{headers:{'X-Master-Key':CLOUD.apiKey}},15000);if(!r.ok)throw await syncHttpError(r,'自动检查云端',0);
+    const j=await r.clone().json();if(!Object.prototype.hasOwnProperty.call(j,'record'))throw jsonbinError('云端响应缺少完整记录。','JSONBIN_RECORD');const hash=await splitFingerprint(j.record);
+    if(!r9SameGuard(g)||_pendingSave||_pageLeaving)return false;
+    if(_splitObserved&&_splitObserved.owner===owner&&_splitObserved.fingerprint===hash)return true;
+    const ok=await _pullAll(true,r,true);if(ok&&_pendingSave&&CLOUD.autoSync)queueCloudSave();return ok;
+  }catch(e){_syncFail(e,'自动检查 JSONBin');return false;}finally{_doitPollRunning=false;}
 }
 setInterval(function(){doitPollVisible(false);},DOIT_POLL_MS);
 
 // 对外的「拉取合并」入口：占全局锁，跑完把合并结果传上去
 
 async function cloudCreateBin(){
-  if(_r14ReconnectBusy)return false;
-  if(cfIsActive()){showToast('Cloudflare 模式不会创建或修改 JSONBin。','orange');return false;}
-  const key=document.getElementById('cfg-api-key').value.trim();if(key)CLOUD.apiKey=key;
-  const binEl=document.getElementById('cfg-bin-id');
-  if(CLOUD.legacySourceBinId && CLOUD.binId && CLOUD.binId.toLowerCase()===CLOUD.legacySourceBinId.toLowerCase()){ CLOUD.binId=''; }
-  if(binEl && CLOUD.legacySourceBinId && binEl.value.trim().toLowerCase()===CLOUD.legacySourceBinId.toLowerCase()){ binEl.value=''; }
-  saveCloudCfg(CLOUD);_clearSyncHold();if(await doitPrepareCloud(false))return cloudLoad(false,true);return false;
+  jsonbinEndConfigEdit();if(jsonbinBusy()){showToast('有同步或导入正在进行，请稍候。','orange');return false;}
+  let allocated='';
+  try{
+    const key=document.getElementById('cfg-api-key').value.trim(),input=document.getElementById('cfg-bin-id').value.trim();jsonbinValidateSelection(key,'',false);
+    if(input||CLOUD.binId){showToast('已有 Bin ID，请保存配置后同步，或用连接码加入；不会重复创建第二个云端。','orange');return false;}
+    jsonbinAssertLocalReady();if(await r9OtherPageOpen())throw jsonbinError('检测到另一个 Doit 页面；请先结束其他页面的编辑，避免建立两套云端。','LOCAL_OTHER_PAGE');
+    if(!confirm('只在数据最新的手机创建一个 Doit 专用私有云端？\n\n手机本机卡片和复习进度会完整合并上传；平板稍后必须加入这个连接码，不要另建云端。\n不读取历史云端、不清除本机；数据较大可能使用私有分片，计入 JSONBin 账户额度。'))return false;
+    jsonbinStoreSelection(key,'',false);_doitPreparing=true;setSyncStatus('saving');
+    const saved=await splitCreate({_doitExclusive:1,kind:'doit-exclusive-initializing',at:Date.now()},'Doit dedicated private root');allocated=saved.id;
+    const next=Object.assign({},CLOUD,{binId:saved.id,splitApprovedBin:saved.id,lastSyncTs:0});saveCloudCfg(next);CLOUD=next;
+    document.getElementById('cfg-bin-id').value=saved.id;_jsonbinSetupNote='专用主 Bin 已创建；正在首次同步，只有回读确认才表示本次上传完成。';doitRenderScope();
+  }catch(e){if(allocated){document.getElementById('cfg-bin-id').value=allocated;_jsonbinSetupNote='已分配云端但本机配置尚未核验，尚未确认上传。请保留连接码 DOIT3:'+allocated+'；不要重复创建。';} _syncFail(e,'创建 JSONBin 专用云端');showToast(syncSafeMessage(e.message),'orange');return false;}
+  finally{_doitPreparing=false;doitRenderScope();}
+  const ok=await cloudSave(false,true);_jsonbinSetupNote='';doitRenderScope();return ok;
 }
 function setSyncStatus(s){
-  if(cfIsActive()){cfPaint();return;}
-  if(s==='ok'&&(_syncHold||_pendingSave))s='pending';
-  if(s==='ok'&&!CLOUD.lastSyncTs)s='configured';
-  const el=document.getElementById('sync-status');
-  const m={ok:'☁️ 已同步',saving:'⏳ 上传中…',loading:'⏳ 读取中…',err:'❌ 同步失败',none:'⚪ 未配置',configured:'☁️ 已配置（未确认上传）',
-           pending:_syncHold?'⏸️ 待同步（本地已存·需手动重试）':(CLOUD.autoSync?'⏳ 待同步（本地已存·自动重试）':'⏳ 待同步（本地已存·请手动同步或开启自动同步）'),offline:'📴 离线（本地已存）'};
-  const c={ok:'#16a34a',saving:'#d97706',loading:'#2563eb',err:'#dc2626',none:'#94a3b8',pending:'#f59e0b',offline:'#94a3b8'};
-  if(el){
-    el.textContent=m[s]||s; el.style.color=c[s]||'#94a3b8';
-    el.title=(s==='pending'||s==='offline')?('点击立即重试'+( _lastSyncErr?('（上次：'+_lastSyncErr+'）'):'')):'点击立即同步合并';
-  }
-  const big=document.getElementById('sync-status-big');
-  if(big){ big.textContent=m[s]||s; big.style.color=c[s]||'#94a3b8'; }
-  const line=document.getElementById('sync-err-line');
-  if(line){ line.textContent=_lastSyncErr?('上次同步：'+_lastSyncErr):''; }
-  try{ if(typeof window.renderLanding==='function' && !(document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-lp'))) window.renderLanding(); }catch(e){}
+  if(s==='ok'&&(_syncHold||_pendingSave||_localStoreBlocked||_localConflict))s='pending';if(s==='ok'&&!CLOUD.lastSyncTs)s='configured';
+  const m={ok:'☁️ JSONBin 已回读确认',saving:'⏳ 正在上传／核验…',loading:'⏳ 正在读取并合并…',err:'❌ 尚未确认同步',none:'⚪ 尚未设置 JSONBin',configured:'☁️ 配置已保存（未确认本次上传）',pending:_localStoreBlocked||_localConflict?'⚠️ 本机保存尚未核验，云同步暂停':_syncHold?'⏸️ 尚待同步（请查看原因后重试）':CLOUD.autoSync?'⏳ 尚待同步（自动合批）':'⏳ 尚待同步（请手动同步）',offline:'📴 离线；尚未确认云端同步'};
+  const color=s==='ok'?'#15803d':['saving','loading'].includes(s)?'#2563eb':['pending','err'].includes(s)?'#b45309':'#64748b';
+  for(const id of ['sync-status','sync-status-big']){const el=document.getElementById(id);if(el){el.textContent=m[s]||s;el.style.color=color;el.title='点击同步并等待 JSONBin 回读确认';}}
+  const line=document.getElementById('sync-err-line');if(line)line.textContent=_lastSyncErr||'';localPaintSave();
+  try{if(typeof window.renderLanding==='function'&&!(document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-lp')))window.renderLanding();}catch(e){}
 }
 
 function showToast(msg,color='#1d4ed8'){
@@ -7086,31 +6693,18 @@ function showToast(msg,color='#1d4ed8'){
 }
 
 function saveCfg(){
-  if(cfIsActive()){showToast('请先切回旧 JSONBin 才能修改旧配置。','orange');return false;}
-  const key=document.getElementById('cfg-api-key').value.trim(),input=document.getElementById('cfg-bin-id').value.trim(),id=input.replace(/^DOIT3:/i,'');
-  if(id&&CLOUD.legacySourceBinId&&id.toLowerCase()===CLOUD.legacySourceBinId.toLowerCase()){showToast('这是index原共用Bin，Doit不会写入。请留空创建专用云端或粘贴另一台Doit连接码。','orange');return false;}
-  const changed=(id!==CLOUD.binId||key!==CLOUD.apiKey);
-  if(changed){_splitObserved=null;_syncLatestRemote=null;_pulledOnce=false;_lastPullOk=0;delete CLOUD.splitActiveBin;CLOUD.lastSyncTs=0;}
-  CLOUD.apiKey=key;CLOUD.binId=id;CLOUD.autoSync=document.getElementById('cfg-auto-sync').checked;CLOUD.exclusiveScope=1;saveCloudCfg(CLOUD);
-  if(changed)_clearSyncHold();
-  if(!CLOUD.autoSync){cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;clearTimeout(_splitAutoTimer);_splitAutoTimer=0;}
-  else if(!_syncHold&&_pendingSave)queueCloudSave();
-  doitRenderScope();setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_pendingSave?'pending':(CLOUD.lastSyncTs?'ok':'configured')):'none');
-  showToast('Doit独立配置已保存；index配置不改');renderSrsStatus();return true;
+  jsonbinEndConfigEdit();if(jsonbinBusy()){showToast('同步或导入正在进行，暂不更换连接。','orange');return false;}
+  try{
+    const key=document.getElementById('cfg-api-key').value.trim(),id=document.getElementById('cfg-bin-id').value.trim().replace(/^DOIT3:/i,'').toLowerCase();
+    jsonbinValidateSelection(key,id,false);jsonbinStoreSelection(key,id,document.getElementById('cfg-auto-sync').checked);
+    document.getElementById('cfg-bin-id').value=id;doitRenderScope();setSyncStatus(id?'configured':'none');renderSrsStatus();showToast('配置已保存并回读核验；还不代表已上传。');
+    if(id&&CLOUD.autoSync)queueCloudSave();return true;
+  }catch(e){_lastSyncErr=syncSafeMessage(e.message);setSyncStatus('pending');showToast('配置未保存：'+_lastSyncErr,'orange');return false;}
 }
 function renderCloudCfg(){
-  cfRenderInputs();
-  document.getElementById('cfg-api-key').value=CLOUD.apiKey||'';
-  document.getElementById('cfg-bin-id').value=CLOUD.binId||'';
-  document.getElementById('cfg-auto-sync').checked=CLOUD.autoSync||false;
+  document.getElementById('cfg-api-key').value=CLOUD.apiKey||'';document.getElementById('cfg-bin-id').value=CLOUD.binId||'';document.getElementById('cfg-auto-sync').checked=CLOUD.autoSync===true;
   try{document.getElementById('cfg-ai-key').value=getAiKey();document.getElementById('cfg-zhipu-relay').value=getAiRelay();}catch(e){}
-  setSyncStatus(CLOUD.apiKey&&CLOUD.binId?((_pendingSave||!CLOUD.lastSyncTs)?'pending':'ok'):'none');renderSrsStatus();doitRenderScope();
-  // 显示上次成功同步时间，便于判断同步是否真的在工作
-  const big=document.getElementById('sync-status-big');
-  if(!cfIsActive()&&big&&CLOUD.lastSyncTs&&!_syncHold&&!_pendingSave){
-    const dt=new Date(CLOUD.lastSyncTs);
-    big.textContent=(CLOUD.apiKey&&CLOUD.binId?'☁️ 已配置':'⚪ 未配置')+' · 上次成功同步：'+(dt.getMonth()+1)+'月'+dt.getDate()+'日 '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
-  }
+  setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_pendingSave||!CLOUD.lastSyncTs?'pending':'ok'):'none');renderSrsStatus();doitRenderScope();
 }
 
 // ==================== 同步诊断 ====================
@@ -7825,29 +7419,12 @@ function r13SameLive(g){return r13LiveSignature(r13LiveMemory())===(g.liveSignat
 /* r17: extend the existing quota-only retry to unchanged, valid SRS slots.
    No new storage keys, database, cloud protocol or user interaction. */
 function r17QuotaRetryWrites(writes,g){
-  const compact=r13CompactWrites(writes);
-  // Extra same-key replacements are scoped strictly to connection persistence.
-  // Other writes retain the pre-r17 retry behavior.
-  if(!compact.some(([k])=>k===CF_SYNC_CFG_KEY||k===R15_CFG_KEY))return compact;
+  const compact=r13CompactWrites(writes);if(!compact.some(([k])=>k===CLOUD_KEY_STORE))return compact;
   const present=new Set(compact.map(x=>x[0])),extra=[],cache=new Map();
   for(const key of [SRS_LS_KEY,SRS_LS_KEY+'_backup']){
-    if(present.has(key))continue;
-    const raw=g&&g.slots&&g.slots[key];if(typeof raw!=='string'||!raw)continue;
-    try{
-      let packed=cache.get(raw);
-      if(packed===undefined){
-        const plain=r13DecodeLocal(raw);r9Srs(JSON.parse(plain));
-        packed=r13EncodeLocal(raw);
-        if(r13DecodeLocal(packed)!==plain)throw Error('roundtrip');
-        cache.set(raw,packed);
-      }
-      // Only lossless shrinkage of the observed slot is eligible. A malformed
-      // backup is never replaced from its primary, nor is any copy deleted.
-      if(packed.length<raw.length)extra.push([key,packed]);
-    }catch(e){/* Preserve unreadable/unsupported originals; normal failure remains. */}
+    if(present.has(key))continue;const raw=g&&g.slots&&g.slots[key];if(typeof raw!=='string'||!raw)continue;
+    try{let packed=cache.get(raw);if(packed===undefined){const plain=r13DecodeLocal(raw);r9Srs(JSON.parse(plain));packed=r13EncodeLocal(raw);if(r13DecodeLocal(packed)!==plain)throw Error('roundtrip');cache.set(raw,packed);}if(packed.length<raw.length)extra.push([key,packed]);}catch(e){}
   }
-  // Free space through checked replacement first, then retry the exact intended writes.
-  // The original transaction owns and rolls back these replacements too.
   return extra.concat(compact);
 }
 function r17SameSrsRaw(a,b){
@@ -7857,75 +7434,36 @@ function r17SameSrsRaw(a,b){
 }
 
 function r9WriteChecked(writes,g){
-  const prior={blocked:_cfStoreBlocked,conflict:_cfMultiTabConflict,error:_cfError};
+  const prior={blocked:_localStoreBlocked,conflict:_localConflict,error:_localError};
   try{return r13RawWriteChecked(writes,g);}catch(first){
     if(!/quota/i.test(first&&first.r13StorageName||'')||first.r9Uncertain||!r9SameGuard(g))throw first;
     const compact=r17QuotaRetryWrites(writes,g);
     if(JSON.stringify(compact)===JSON.stringify(writes))throw first;
     const result=r13RawWriteChecked(compact,g);
-    _cfStoreBlocked=prior.blocked;_cfMultiTabConflict=prior.conflict;_cfError=prior.error;return result;
+    _localStoreBlocked=prior.blocked;_localConflict=prior.conflict;_localError=prior.error;return result;
   }
-}
-function r20UnboundCloudPending(){
-  // Called during legacy-config boot too, before the CF const bindings initialize.
-  try{return localStorage.getItem('doit2026_cf_pending_v1')==='1'&&!localStorage.getItem('doit2026_cf_sync_v1')&&!localStorage.getItem('doit2026_cf_connection_checkpoint_v1');}catch(e){return true;}
 }
 /* r20: an absent CLOUD connection is not permission to lose LOCAL card work.
    This exception writes only the observed SRS/session/pending slots. It never
    recreates a connection, uploads, or dismisses actual data/destination conflicts. */
-function r20KnownMissingConnection(error){
-  if(!error||error.r15Code!=='CFG-MISSING'||!cfIsActive()||_cfCfg.invalid||_cfMultiTabConflict)return false;
-  try{
-    const p=localStorage.getItem(CF_SYNC_CFG_KEY),j=localStorage.getItem(R15_CFG_KEY);
-    if((p!==null&&p!=='')||(j!==null&&j!==''))return false;
-    const accepted=r15UnpackCfg(_r15ObservedCheckpoint);
-    if(!accepted||accepted.raw!==_cfObservedCfg||accepted.cfg.enabled!==true||cfConfigId(accepted.cfg)!==cfConfigId(_cfCfg))return false;
-    return localStorage.getItem(KEY)===_cfObservedDashboard;
-  }catch(ignore){return false;}
-}
 
 function r13CommitMemory(slim,expectedMain){
-  const beforeBlocked=_cfStoreBlocked,onlyMemory=_r13MemoryFailureOnly,priorError=_cfError,priorMemoryError=_r13MemoryError;let connectionPaused=false;
+  const beforeBlocked=_localStoreBlocked,onlyMemory=_r13MemoryFailureOnly;
   try{
-    if(DOIT_ID_BLOCKED||_doitScopeError)throw r9Fail('编号或独立存储尚未核对；记忆卡仍留在当前页面，请先下载备份。','blocked');
-    if(cfIsActive()){try{cfAssertStable();}catch(error){if(!r20KnownMissingConnection(error))throw error;connectionPaused=true;}}
-    const s=r9Srs(slim),g=r9ReadGuard();
-    if(!r17SameSrsRaw(g.slots[SRS_LS_KEY],expectedMain))throw r9Fail('另一页面或后台改变了记忆卡主档；本次没有覆盖，请先备份并合并本机冲突。','conflict');
+    if(DOIT_ID_BLOCKED||_doitScopeError)throw r9Fail('独立存储或卡片编号需要核对；本次修改仍留在当前页面。','blocked');
+    localAssertDashboard();const s=r9Srs(slim),g=r9ReadGuard();
+    if(!r17SameSrsRaw(g.slots[SRS_LS_KEY],expectedMain))throw r9Fail('另一页面改变了记忆卡主档；没有覆盖，请先合并本机记录。','conflict');
     const raw=JSON.stringify(s),writes=[[SRS_LS_KEY,raw],[SRS_LS_KEY+'_backup',raw]];
     if(s.session){const q=JSON.stringify(r9Session(s.session));writes.push(['scsyd_session_v1',q],['scsyd_session_v1_backup',q]);}
-    writes.push([cfIsActive()?CF_SYNC_DIRTY_KEY:'doit_sync_pending_v1','1']);
-    const saved=r9WriteChecked(writes,g);
-    if(r13DecodeLocal(saved[SRS_LS_KEY])!==raw||r13DecodeLocal(saved[SRS_LS_KEY+'_backup'])!==raw)throw r9Fail('记忆卡主档或备份回读未通过；没有开始上传。','write');
-    if(!beforeBlocked){_cfStoreBlocked=false;_r13MemoryFailureOnly=false;_r13MemoryError='';if(!_cfMultiTabConflict&&!_cfHold)_cfError='';}
-    if(connectionPaused){
-      const onlyOldConnectionFailure=onlyMemory&&String(priorMemoryError||'').includes('[CFG-MISSING]');
-      if(!beforeBlocked||onlyOldConnectionFailure){_cfStoreBlocked=false;_r13MemoryFailureOnly=false;_r13MemoryError='';}
-      _cfHold=true;_cfError=(beforeBlocked&&!onlyOldConnectionFailure&&priorError?priorError+'\n':'')+'记忆卡已核验保存到本机；连接记录缺失，云端同步仍暂停，本次没有上传。可直接点“立即同步并等待确认”重新核验同一服务，不需要先只读测试或导出。';cfPaint();
-    }
-    return {ok:true,storedRaw:saved[SRS_LS_KEY],compressed:saved[SRS_LS_KEY]!==raw,cloudPending:connectionPaused};
-  }catch(e){
-    if(cfIsActive()){
-      _r13MemoryFailureOnly=!beforeBlocked||onlyMemory;_r13MemoryError=r13StorageError(e);
-      if(e&&e.r9Code==='conflict')_cfMultiTabConflict=true;
-      _cfStoreBlocked=true;cfSetDirty(true);_cfError='记忆卡尚未保存：'+_r13MemoryError;cfPaint();
-    }
-    return {ok:false,error:r13StorageError(e),name:e&&e.r13StorageName||e&&e.name||''};
-  }
+    writes.push(['doit_sync_pending_v1','1']);const saved=r9WriteChecked(writes,g);
+    if(r13DecodeLocal(saved[SRS_LS_KEY])!==raw||r13DecodeLocal(saved[SRS_LS_KEY+'_backup'])!==raw)throw r9Fail('记忆卡主档或备份回读未通过；没有上传。','write');
+    _localChangeSeq++;_pendingSave=true;
+    if(!beforeBlocked||onlyMemory){_localStoreBlocked=false;_r13MemoryFailureOnly=false;_r13MemoryError='';if(!_localConflict)_localError='';}
+    localPaintSave();return {ok:true,storedRaw:saved[SRS_LS_KEY],compressed:saved[SRS_LS_KEY]!==raw,cloudPending:true};
+  }catch(e){_r13MemoryFailureOnly=!beforeBlocked||onlyMemory;_r13MemoryError=r13StorageError(e);localRecordFailure(e,'记忆卡尚未保存：'+_r13MemoryError);return {ok:false,error:r13StorageError(e),name:e&&e.r13StorageName||e&&e.name||''};}
 }
 function r13RecordMemoryFailure(message){
-  const only=!_cfStoreBlocked||_r13MemoryFailureOnly;
-  cfMarkStorageFailure();_r13MemoryFailureOnly=only;
-  _r13MemoryError=message||_r13MemoryError||'记忆卡主档尚未完成写入回读。';
-  _cfError='记忆卡尚未保存：'+_r13MemoryError+' 请点“核验并恢复同步”；导出保护备份可选。';cfPaint();
-}
-async function r13RecoverAndSync(){
-  if(!cfIsActive())return r15ReconnectAndSync();
-  try{r15EnsureConfigNow('恢复前');}catch(e){r14OpenReconnect();return r15ReconnectAndSync();}
-  const ok=await cfRecoverLocal();if(!ok)return false;return cfSync(true);
-}
-function r13PaintActivation(){
-  const b=document.getElementById('cf-activate-button');if(!b)return;
-  b.textContent=_cfBusy||_r14ReconnectBusy?'正在同步，请等待…':'立即同步并等待确认';b.disabled=!!(_cfBusy||_r14ReconnectBusy);
+  const only=!_localStoreBlocked||_r13MemoryFailureOnly;_r13MemoryFailureOnly=only;_r13MemoryError=message||'记忆卡主档尚未完成写入回读。';localRecordFailure(null,'记忆卡尚未保存：'+_r13MemoryError);
 }
 
 /* r9 local restore: detached merge, checked writes, and separate local/cloud receipts. */
@@ -7939,25 +7477,14 @@ function r9ImportMessage(message,phase){
 }
 function r9PaintImport(){
   const el=document.getElementById('local-import-status');if(!el)return;
-  if(_r9Import.localSaved&&_r9Import.phase!=='confirmed'){
-    let tail='未配置云同步。';
-    if(cfIsActive()){
-      if(_cfMultiTabConflict||_cfStoreBlocked)tail='同步已暂停，请使用云同步区的本机冲突处理入口。';
-      else if(_cfHold)tail='尚未获服务器确认：'+(_cfError||'请查看同步原因。');
-      else if(!_netOnline())tail='当前离线，联网后再同步。';
-      else if(!_cfCfg.auto)tail='自动同步已暂停，请点“立即同步并等待确认”。';
-      else tail=(_cfBusy?'正在同步；':'已排队；')+'尚未获服务器确认。'+(_cfError?' '+_cfError:'');
-    }else if(CLOUD.apiKey&&CLOUD.binId)tail='旧 JSONBin 待同步，以云同步状态为准。';
-    el.textContent='✅ JSON已解析 · 本机已保存并回读核验。'+tail;
-  }else if(_r9Import.phase==='confirmed'){
-    _r9Import.message='☁️ 本次导入已获服务器确认（云端版本 '+_r9Import.confirmedRevision+'）。'+(_cfDirty?'后续修改仍待同步。':'');el.textContent=_r9Import.message;
-  }else el.textContent=_r9Import.message;
-  el.style.color=_r9Import.phase==='failed'||_r9Import.phase==='blocked'?'#b91c1c':_r9Import.phase==='confirmed'?'#15803d':'#92400e';
+  if(_r9Import.phase==='confirmed')el.textContent='☁️ 本次导入已获 JSONBin 回读确认。'+(_pendingSave?'后续修改仍待同步。':'另一台是否收到，请在另一台实际核对。');
+  else if(_r9Import.localSaved)el.textContent='✅ JSON已解析 · 本机已保存并回读核验。'+(_localStoreBlocked?'仍有本机保存问题，云同步暂停。':CLOUD.apiKey&&CLOUD.binId?'尚待 JSONBin 确认，请使用同步按钮。':'尚未设置 JSONBin 云同步。');
+  else el.textContent=_r9Import.message;
+  el.style.color=['failed','blocked'].includes(_r9Import.phase)?'#b91c1c':_r9Import.phase==='confirmed'?'#15803d':'#92400e';
 }
-function r9ImportConfirmed(captured,revision){
-  if(!_r9Import.localSaved||_r9Import.phase==='confirmed'||!captured||captured.seq<_r9Import.seq||_r9Import.configId!==cfConfigId(_cfCfg))return;
-  _r9Import.phase='confirmed';_r9Import.confirmedRevision=revision;
-  _r9Import.message='☁️ 本次导入已获服务器确认（云端版本 '+revision+'）。'+(_cfDirty?'后续修改仍待同步。':'');r9PaintImport();
+function r9ImportConfirmed(captured){
+  if(!_r9Import.localSaved||_r9Import.phase==='confirmed'||!captured||captured.seq<_r9Import.seq||_r9Import.configId!==jsonbinConfigId())return;
+  _r9Import.phase='confirmed';r9PaintImport();
 }
 function r9Fail(message,code){const e=new Error(message);e.r9Code=code||'validation';return e;}
 function r9Tree(root){
@@ -7969,54 +7496,54 @@ function r9Tree(root){
 }
 function r9Dashboard(value){
   r9Tree(value);
-  if(!cfPlain(value)||(!Object.prototype.hasOwnProperty.call(value,'logs')&&!Object.prototype.hasOwnProperty.call(value,'checks')&&!Object.prototype.hasOwnProperty.call(value,'landing')))throw r9Fail('不是Doit仪表盘备份；没有导入或修改本机记录。');
-  const d=cfClone(value);if(d.logs===undefined)d.logs=[];if(d.checks===undefined)d.checks={};
-  cfValidateEnvelope({format:CF_SYNC_FORMAT,dashboard:d,srs:null,session:null});
-  ['logs','notes','wq','corrections','skips','skipLog','noteTypes','subjs'].forEach(k=>{if(d[k]&&d[k].some(x=>!cfPlain(x)))throw r9Fail('备份中的'+k+'记录不完整，未导入。');});
-  ['landing','landingTs','landingProg','feedbacks','customTasks','prog','progTs','checkTs','drills','tomb','dayStart','courseOv'].forEach(k=>{if(d[k]!==undefined&&!cfPlain(d[k]))throw r9Fail('备份中的'+k+'字段异常，未导入。');});
-  Object.values(d.landing||{}).forEach(v=>{if(!cfPlain(v))throw r9Fail('任务勾选格式异常，未导入。');});
-  Object.values(d.landingTs||{}).forEach(v=>{if(!cfPlain(v))throw r9Fail('任务时间戳格式异常，未导入。');});
-  Object.values(d.landingProg||{}).forEach(v=>{if(!cfPlain(v)||(v.note!==undefined&&typeof v.note!=='string'))throw r9Fail('任务结果格式异常，未导入。');});
-  Object.values(d.customTasks||{}).forEach(v=>{if(!Array.isArray(v)||v.some(x=>!cfPlain(x)))throw r9Fail('自定义任务格式异常，未导入。');});
+  if(!doitPlain(value)||(!Object.prototype.hasOwnProperty.call(value,'logs')&&!Object.prototype.hasOwnProperty.call(value,'checks')&&!Object.prototype.hasOwnProperty.call(value,'landing')))throw r9Fail('不是Doit仪表盘备份；没有导入或修改本机记录。');
+  const d=doitClone(value);if(d.logs===undefined)d.logs=[];if(d.checks===undefined)d.checks={};
+  doitValidateEnvelope({format:DOIT_ENVELOPE_FORMAT,dashboard:d,srs:null,session:null});
+  ['logs','notes','wq','corrections','skips','skipLog','noteTypes','subjs'].forEach(k=>{if(d[k]&&d[k].some(x=>!doitPlain(x)))throw r9Fail('备份中的'+k+'记录不完整，未导入。');});
+  ['landing','landingTs','landingProg','feedbacks','customTasks','prog','progTs','checkTs','drills','tomb','dayStart','courseOv'].forEach(k=>{if(d[k]!==undefined&&!doitPlain(d[k]))throw r9Fail('备份中的'+k+'字段异常，未导入。');});
+  Object.values(d.landing||{}).forEach(v=>{if(!doitPlain(v))throw r9Fail('任务勾选格式异常，未导入。');});
+  Object.values(d.landingTs||{}).forEach(v=>{if(!doitPlain(v))throw r9Fail('任务时间戳格式异常，未导入。');});
+  Object.values(d.landingProg||{}).forEach(v=>{if(!doitPlain(v)||(v.note!==undefined&&typeof v.note!=='string'))throw r9Fail('任务结果格式异常，未导入。');});
+  Object.values(d.customTasks||{}).forEach(v=>{if(!Array.isArray(v)||v.some(x=>!doitPlain(x)))throw r9Fail('自定义任务格式异常，未导入。');});
   ['wq','notes','corrections'].forEach(k=>{if(d.tomb&&d.tomb[k]!==undefined&&!Array.isArray(d.tomb[k]))throw r9Fail('删除记录格式异常，未导入。');});
   if(d.rollingFocus20261106!==undefined){
-    const r=d.rollingFocus20261106;if(!cfPlain(r))throw r9Fail('刘流课程记录格式异常，未导入。');
-    ['lessons','topics','lessonNotes','topicNotes'].forEach(k=>{if(r[k]!==undefined&&!cfPlain(r[k]))throw r9Fail('课程停点格式异常，未导入。');});
+    const r=d.rollingFocus20261106;if(!doitPlain(r))throw r9Fail('刘流课程记录格式异常，未导入。');
+    ['lessons','topics','lessonNotes','topicNotes'].forEach(k=>{if(r[k]!==undefined&&!doitPlain(r[k]))throw r9Fail('课程停点格式异常，未导入。');});
   }
   return d;
 }
 function r9Srs(value){
   if(value===null||value===undefined)return null;r9Tree(value);
-  cfValidateEnvelope({format:CF_SYNC_FORMAT,dashboard:{logs:[],checks:{}},srs:value,session:null});return cfClone(value);
+  doitValidateEnvelope({format:DOIT_ENVELOPE_FORMAT,dashboard:{logs:[],checks:{}},srs:value,session:null});return doitClone(value);
 }
 function r9Session(value){
   if(value===null||value===undefined)return null;r9Tree(value);
-  cfValidateEnvelope({format:CF_SYNC_FORMAT,dashboard:{logs:[],checks:{}},srs:null,session:value});return cfClone(value);
+  doitValidateEnvelope({format:DOIT_ENVELOPE_FORMAT,dashboard:{logs:[],checks:{}},srs:null,session:value});return doitClone(value);
 }
 function r9ParseRaw(raw,label){if(raw===null||raw===undefined||raw==='')return null;try{return JSON.parse(r13DecodeLocal(raw));}catch(e){throw r9Fail(label+'不是完整JSON；没有覆盖原存档。');}}
 function r9Incoming(value){
   r9Tree(value);
-  if(cfPlain(value)&&(value.app==='scsyd-memory-card'||(Array.isArray(value.cards)&&!value.logs&&!value.dashboard)))throw r9Fail('这是记忆卡备份，请到“记忆卡 → 设置 → 恢复”导入；仪表盘没有改动。');
-  let x=value;for(let i=0;i<5&&cfPlain(x)&&!x.logs&&!x.checks&&!x.landing&&!x.dashboard&&x.record;i++)x=x.record;
+  if(doitPlain(value)&&(value.app==='scsyd-memory-card'||(Array.isArray(value.cards)&&!value.logs&&!value.dashboard)))throw r9Fail('这是记忆卡备份，请到“记忆卡 → 设置 → 恢复”导入；仪表盘没有改动。');
+  let x=value;for(let i=0;i<5&&doitPlain(x)&&!x.logs&&!x.checks&&!x.landing&&!x.dashboard&&x.record;i++)x=x.record;
   const list=[];
   function add(d,s,q){
     const dashboard=r9Dashboard(d);let cards=r9Srs(s),session=r9Session(q);
-    if(dashboard.srs){cards=cards?cfMergeSrs(cards,r9Srs(dashboard.srs)):r9Srs(dashboard.srs);}
+    if(dashboard.srs){cards=cards?doitMergeSrs(cards,r9Srs(dashboard.srs)):r9Srs(dashboard.srs);}
     if(cards)session=chooseStudySession(cards.session,session,(cards.meta&&cards.meta.resetAt)||0);
-    list.push({format:CF_SYNC_FORMAT,dashboard:dashboard,srs:cards||null,session:session||null});
+    list.push({format:DOIT_ENVELOPE_FORMAT,dashboard:dashboard,srs:cards||null,session:session||null});
   }
-  if(cfPlain(x)&&x.format===R9_SAFETY_FORMAT){
+  if(doitPlain(x)&&x.format===R9_SAFETY_FORMAT){
     add(x.dashboard,r9ParseRaw(x.srsRaw,'记忆卡主档'),r9ParseRaw(x.sessionRaw,'记忆卡会话'));
     const stored=r9ParseRaw(x.storedDashboardRaw,'保护备份中的本机仪表盘');if(stored)add(stored,null,null);
     if(x.liveMemory&&x.liveMemory.srs)add({logs:[],checks:{}},x.liveMemory.srs,x.liveMemory.session||null);
     // Backups are retained in the file, but are not blindly replayed over an explicit reset.
-  }else if(cfPlain(x)&&x.format===CF_SYNC_FORMAT){cfValidateEnvelope(x);add(x.dashboard,x.srs,x.session);}
-  else if(cfPlain(x)&&x.format!==undefined)throw r9Fail('不是支持的Doit备份格式；未导入。');
+  }else if(doitPlain(x)&&[DOIT_ENVELOPE_FORMAT,DOIT_LEGACY_ENVELOPE_FORMAT].includes(x.format)){doitValidateEnvelope(x);add(x.dashboard,x.srs,x.session);}
+  else if(doitPlain(x)&&x.format!==undefined)throw r9Fail('不是支持的Doit备份格式；未导入。');
   else add(x,null,null);
   return list;
 }
 function r9ReadGuard(){
-  const keys=[KEY,CF_SYNC_CFG_KEY,R15_CFG_KEY,CF_SYNC_DIRTY_KEY,'doit_sync_pending_v1',SRS_LS_KEY,SRS_LS_KEY+'_backup','scsyd_session_v1','scsyd_session_v1_backup'];
+  const keys=[KEY,CLOUD_KEY_STORE,'doit_sync_pending_v1',SRS_LS_KEY,SRS_LS_KEY+'_backup','scsyd_session_v1','scsyd_session_v1_backup'];
   const slots={};keys.forEach(k=>{slots[k]=localStorage.getItem(k);});const live=r13LiveMemory();return {model:JSON.stringify(D),slots:slots,liveMemory:live,liveSignature:r13LiveSignature(live)};
 }
 function r9SameGuard(g){try{return !!g&&g.model===JSON.stringify(D)&&r13SameLive(g)&&Object.keys(g.slots).every(k=>localStorage.getItem(k)===g.slots[k]);}catch(e){return false;}}
@@ -8025,11 +7552,7 @@ function r9DownloadSafety(){
   try{const g=r9ReadGuard();downloadText(JSON.stringify(r9SafetyObject(g),null,2),'Doit-本机保护备份-'+ds(new Date())+'-'+Date.now()+'.json');_r9SafetyGuard=g;showToast('已生成保护备份，请保留下载文件；不含同步密钥');return true;}
   catch(e){showToast('保护备份未能生成；请勿刷新或清空，请先使用原导出按钮备份','orange');return false;}
 }
-function r9EnsureSafety(g){
-  if(!document.getElementById('cf-ack-backups')?.checked)return false;
-  if(_r9SafetyGuard&&r9SameGuard(_r9SafetyGuard))return;
-  downloadText(JSON.stringify(r9SafetyObject(g),null,2),'Doit-导入合并前保护备份-'+ds(new Date())+'-'+Date.now()+'.json');_r9SafetyGuard=g;
-}
+function r9EnsureSafety(g){return false;/* Protection export remains an explicit, optional button. */}
 function r9StartPageProbe(){
   if(_r9PageChannel||typeof BroadcastChannel!=='function'||(typeof isMiniPage==='function'&&isMiniPage()))return;
   try{_r9PageChannel=new BroadcastChannel('doit-local-pages-v1');_r9PageChannel.onmessage=e=>{
@@ -8045,26 +7568,20 @@ async function r9OtherPageOpen(){
   if(_r9Probe===probe)_r9Probe=null;return probe.found;
 }
 function r9AssertReady(recovery){
-  if(_cfBusy||_syncing||_pullBusy||_doitPreparing||_doitPollRunning||_cfLegacyInFlight)throw r9Fail('同步正在进行，请等结束后再导入或合并。','blocked');
+  if(_syncing||_pullBusy||_doitPreparing||_doitPollRunning||_jsonbinInFlight)throw r9Fail('同步正在进行，请等结束后再导入或合并。','blocked');
   if(_pageLeaving)throw r9Fail('页面正在离开，未开始导入。','blocked');
-  if(DOIT_ID_BLOCKED||_doitScopeError)throw r9Fail('编号或独立存储需要核对；先备份，不要清空数据。','blocked');
-  if(cfEditorActive()||cfMemoryVisible())throw r9Fail('请先保存正在编辑的内容，并返回仪表盘后操作。','blocked');
-  if(cfIsActive()){
-    if(_cfCfg.invalid)throw r9Fail('连接配置无法读取，请点“修复连接并同步”；导出备份可选。','blocked');
-    if(!recovery){
-      if(_cfMultiTabConflict||_cfStoreBlocked)throw r9Fail('导入未执行：请先使用“备份并合并本机冲突”，再重新选择JSON。','blocked');
-      try{cfAssertStable();}catch(e){throw r9Fail('本页与本机存档不一致；请先备份并合并本机冲突，再重新导入。','blocked');}
-    }
-  }
+  if(DOIT_ID_BLOCKED||_doitScopeError)throw r9Fail('编号或独立存储需要核对；不要清空数据。','blocked');
+  if(doitEditorActive()||doitMemoryVisible())throw r9Fail('请先保存正在编辑的内容，并返回仪表盘后操作。','blocked');
+  if(!recovery){localAssertDashboard();if(_localStoreBlocked||_localConflict)throw r9Fail('本机保存尚未核验；请使用“核验并合并本页与本机记录”。','blocked');}
 }
 function r9LocalEnvelope(g){
   const d=r9Dashboard(JSON.parse(g.model));let s=r9Srs(r9ParseRaw(g.slots[SRS_LS_KEY],'本机记忆卡')),q=r9Session(r9ParseRaw(g.slots['scsyd_session_v1'],'本机记忆卡会话'));
   // An old dashboard may contain its only surviving SRS copy. Validate and restore it,
-  // rather than leave it stranded in D while cfCapture refuses the missing main store.
-  if(d.srs)s=s?cfMergeSrs(s,r9Srs(d.srs)):r9Srs(d.srs);
+  // rather than leave the only surviving card copy stranded in the dashboard.
+  if(d.srs)s=s?doitMergeSrs(s,r9Srs(d.srs)):r9Srs(d.srs);
   q=chooseStudySession(s&&s.session,q,(s&&s.meta&&s.meta.resetAt)||0);
-  let envelope={format:CF_SYNC_FORMAT,dashboard:d,srs:s||null,session:q||null};
-  if(g.liveMemory&&g.liveMemory.srs)envelope=cfMergeEnvelope(envelope,{format:CF_SYNC_FORMAT,dashboard:{logs:[],checks:{}},srs:r9Srs(g.liveMemory.srs),session:r9Session(g.liveMemory.session)});
+  let envelope={format:DOIT_ENVELOPE_FORMAT,dashboard:d,srs:s||null,session:q||null};
+  if(g.liveMemory&&g.liveMemory.srs)envelope=doitMergeEnvelope(envelope,{format:DOIT_ENVELOPE_FORMAT,dashboard:{logs:[],checks:{}},srs:r9Srs(g.liveMemory.srs),session:r9Session(g.liveMemory.session)});
   return envelope;
 }
 function r9StampUnsaved(d){
@@ -8093,52 +7610,29 @@ function r13RawWriteChecked(writes,g){
       if(w.before===null)localStorage.removeItem(w.key);else localStorage.setItem(w.key,w.before);
       if(localStorage.getItem(w.key)!==w.before)uncertain=true;
     }catch(ignore){uncertain=true;}}
-    if(cfIsActive()){_cfStoreBlocked=true;if(e&&e.r9Code==='conflict')_cfMultiTabConflict=true;_cfError=uncertain?'本机写入和回退未能全部确认；已停止，请勿刷新，保留保护备份。':'本机未能完成写入；本页原数据保留，请保留保护备份并检查存储空间。';cfPaint();}
+    localRecordFailure(e,uncertain?'本机写入和回退未能全部确认；请保留当前页面，不要清除网站数据。':'本机未能完成写入；已回退本次拥有的写入，本页原内容保留。');
     const error=r9Fail(uncertain?'写入结果需核对；本页原数据和保护备份保留，没有开始上传。':'本机保存失败，已回退本次写入；原记录保留，没有开始上传。','write');error.r9Uncertain=uncertain;error.r13StorageName=e&&e.name||'';throw error;
   }
 }
-function r9CommitEnvelope(merged,g,nextCfg){
-  cfValidateEnvelope(merged);
+function r9CommitEnvelope(merged,g){
+  doitValidateEnvelope(merged);
   const beforeS=r9Srs(r9ParseRaw(g.slots[SRS_LS_KEY],'本机记忆卡')),beforeQ=r9Session(r9ParseRaw(g.slots['scsyd_session_v1'],'本机会话'));
-  const sChanged=splitCanon(cfComparableSrs(beforeS))!==splitCanon(cfComparableSrs(merged.srs)),qChanged=splitCanon(beforeQ)!==splitCanon(merged.session);
+  const sChanged=splitCanon(doitComparableSrs(beforeS))!==splitCanon(doitComparableSrs(merged.srs)),qChanged=splitCanon(beforeQ)!==splitCanon(merged.session);
   const api=typeof memoryApi==='function'?memoryApi():null;
-  if((sChanged||qChanged)&&api&&api.ready&&typeof api.reload!=='function')throw r9Fail('记忆卡页面需先备份并刷新，才能安全恢复；本次没有写入。','blocked');
-  if(cfEditorActive()||cfMemoryVisible())throw r9Fail('正在输入或学习记忆卡；本次未写入，请结束编辑后重试。','blocked');
-  const d=cfClone(merged.dashboard),photos=new Map();(D.wq||[]).forEach(x=>{if(x.id&&x.imgData&&x.imgData!=='[img]')photos.set(x.id,x.imgData);});
+  if((sChanged||qChanged)&&api&&api.ready&&typeof api.reload!=='function')throw r9Fail('记忆卡页面不能安全恢复，本次未写入。','blocked');
+  if(doitEditorActive()||doitMemoryVisible())throw r9Fail('正在输入或学习记忆卡；本次未写入，请结束编辑后再同步。','blocked');
+  const d=doitClone(merged.dashboard),photos=new Map();(D.wq||[]).forEach(x=>{if(x.id&&x.imgData&&x.imgData!=='[img]')photos.set(x.id,x.imgData);});
   if(d.wq)d.wq=d.wq.map(x=>Object.assign({},x,{imgData:photos.get(x.id)||(x.imgData==='[img]'?null:x.imgData)||null}));
-  let s=merged.srs?cfClone(merged.srs):null;if(sChanged&&s){s.meta=s.meta||{};s.meta.savedAt=Math.max(Date.now(),Number(s.meta.savedAt)||0)+1;}
-  const writes=[];
-  if(sChanged&&s){const raw=JSON.stringify(s);writes.push([SRS_LS_KEY,raw],[SRS_LS_KEY+'_backup',raw]);}
+  let s=merged.srs?doitClone(merged.srs):null;if(sChanged&&s){s.meta=s.meta||{};s.meta.savedAt=Math.max(Date.now(),Number(s.meta.savedAt)||0)+1;}
+  const writes=[];if(sChanged&&s){const raw=JSON.stringify(s);writes.push([SRS_LS_KEY,raw],[SRS_LS_KEY+'_backup',raw]);}
   if(qChanged&&merged.session){const raw=JSON.stringify(merged.session);writes.push(['scsyd_session_v1',raw],['scsyd_session_v1_backup',raw]);}
-  const oldHold=_cfHold,oldError=_cfError;
-  const text=JSON.stringify(d);writes.push([KEY,text]);
-  if(nextCfg){const rawCfg=JSON.stringify(nextCfg);writes.push([CF_SYNC_CFG_KEY,rawCfg],[R15_CFG_KEY,r15PackCfg(rawCfg)]);}
-  writes.push([((nextCfg&&nextCfg.enabled===true)||cfIsActive())?CF_SYNC_DIRTY_KEY:'doit_sync_pending_v1','1']);
-  const expected=r9WriteChecked(writes,g);
-  Object.keys(D).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(d,k))delete D[k];});
-  Object.keys(d).forEach(k=>Object.defineProperty(D,k,{value:d[k],writable:true,enumerable:true,configurable:true}));syncSnapshot();
-  _cfObservedDashboard=text;if(nextCfg){_cfCfg=nextCfg;_cfObservedCfg=expected[CF_SYNC_CFG_KEY];_r15ObservedCheckpoint=expected[R15_CFG_KEY];_r15CfgIssue='';}
-  if(cfIsActive()){
-    _cfMultiTabConflict=false;_cfStoreBlocked=false;_cfHold=nextCfg?false:oldHold;_cfDirty=true;_cfChangeSeq++;_cfView='pending';_cfError=nextCfg?'':oldError;_cfFailures=0;
-  }else{_pendingSave=true;_markSyncPending(true);}
+  const text=JSON.stringify(d);writes.push([KEY,text],['doit_sync_pending_v1','1']);r9WriteChecked(writes,g);
+  Object.keys(D).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(d,k))delete D[k];});Object.keys(d).forEach(k=>Object.defineProperty(D,k,{value:d[k],writable:true,enumerable:true,configurable:true}));syncSnapshot();
+  _localObservedDashboard=text;_localChangeSeq++;_pendingSave=true;
   let reloadError=false;
-  if((sChanged||qChanged||(g.liveMemory&&g.liveMemory.pending))&&api&&api.ready){try{api.reload();}catch(e){reloadError=true;if(cfIsActive())cfMarkStorageFailure();}}
+  if((sChanged||qChanged||(g.liveMemory&&g.liveMemory.pending))&&api&&api.ready){try{api.reload();if(api.hasUnsaved&&api.hasUnsaved())throw Error('pending');}catch(e){reloadError=true;localRecordFailure(e,'本机记录已写入，但记忆卡当前页面刷新尚未确认；请保留页面。');}}
   safeRun(renderSrsStatus);safeRun(renderSchedule);safeRun(renderTLog);safeRun(()=>updateDayProgress(ds(curDate)));safeRun(window.renderLanding);safeRun(renderSubjs);
-  if(cfIsActive())cfPaint();else setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_netOnline()?'pending':'offline'):'none');
-  let configProof=null;
-  if(nextCfg)try{
-    const live=r13LiveMemory(),slots=Object.assign({},expected);
-    // reload() legitimately checkpoints the restored LIVE round synchronously.
-    // Accept that own session pair only if BOTH exact raw values equal the
-    // complete validated actual-live checkpoint, including every field. Never
-    // ignore session keys, normalize away data, or accept an arbitrary reread.
-    if(!reloadError&&live&&live.liveSession){
-      const q=JSON.stringify(r9Session(live.liveSession));
-      if(localStorage.getItem('scsyd_session_v1')===q&&localStorage.getItem('scsyd_session_v1_backup')===q){slots.scsyd_session_v1=q;slots.scsyd_session_v1_backup=q;}
-    }
-    configProof={model:JSON.stringify(D),slots:slots,liveSignature:r13LiveSignature(live)};
-  }catch(ignore){/* No unverified proof means no additional retry authority. */}
-  return {seq:_cfChangeSeq,reloadError:reloadError,configProof:configProof};
+  localPaintSave();setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_netOnline()?'pending':'offline'):'none');return {seq:_localChangeSeq,reloadError:reloadError};
 }
 async function importLocalData(input){
   const file=input.files&&input.files[0];if(!file)return false;
@@ -8152,247 +7646,18 @@ async function importLocalData(input){
     r9AssertReady(false);
     if(await r9OtherPageOpen())throw r9Fail('检测到另一Doit页面，请先分别备份并关闭其他页面，再导入。','blocked');
     r9AssertReady(false);const g=r9ReadGuard();let merged=r9LocalEnvelope(g);
-    for(const remote of incoming)merged=cfMergeEnvelope(merged,remote);
+    for(const remote of incoming)merged=doitMergeEnvelope(merged,remote);
     r9EnsureSafety(g);const receipt=r9CommitEnvelope(merged,g);
-    _r9Import.localSaved=true;_r9Import.seq=receipt.seq;_r9Import.configId=cfConfigId(_cfCfg);_r9Import.phase='saved';r9PaintImport();
+    _r9Import.localSaved=true;_r9Import.seq=receipt.seq;_r9Import.configId=jsonbinConfigId();_r9Import.phase='saved';r9PaintImport();
     if(receipt.reloadError){showToast('仪表盘已保存；记忆卡刷新未确认，请先备份，不要关闭页面','orange');return true;}
     showToast('本机导入已保存并核验；云端以服务器确认为准');
-    if(cfIsActive()){if(_cfCfg.auto)cfQueue(800);}else if(CLOUD.apiKey&&CLOUD.binId)queueCloudSave();
+    if(CLOUD.apiKey&&CLOUD.binId)queueCloudSave();
     return true;
   }catch(e){
     const message=(e&&e.message)||'导入未完成；原记录保留。';r9ImportMessage('⚠️ '+message,e&&e.r9Code==='blocked'?'blocked':'failed');showToast(message,'orange');return false;
   }finally{input.value='';_r9ImportBusy=false;}
 }
-/* r14: explicit, read-verified rebinding. Never select a changed connection silently. */
-var _r14ReconnectBusy=false;
-function r14StoredConfig(raw){
-  if(raw===null||raw==='')return {value:null,code:'CFG-MISSING',message:'本机保存的连接配置缺失'};
-  let v;try{v=JSON.parse(raw);}catch(e){return {value:null,code:'CFG-JSON',message:'本机保存的连接配置不是完整 JSON'};}
-  if(!cfPlain(v))return {value:null,code:'CFG-SHAPE',message:'本机保存的连接配置不是有效对象'};
-  if(typeof v.enabled!=='boolean')return {value:v,code:'CFG-ENABLED',message:'本机连接的启用标记格式异常'};
-  if(v.invalid)return {value:v,code:'CFG-INVALID',message:'本机连接被标记为无法读取'};
-  if(v.enabled!==true)return {value:v,code:'CFG-DISABLED',message:'本机保存的连接处于未启用状态'};
-  return {value:v,code:'CFG-OK',message:'本机保存的连接已启用'};
-}
-function r14Origin(c){
-  if(!c||typeof c.url!=='string')return '';
-  try{const u=new URL(c.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.pathname==='/'||u.pathname==='')?u.origin:'';}catch(e){return '';}
-}
-function r14ConfigStatus(raw){
-  const x=r14StoredConfig(raw),v=x.value,m=_cfCfg;
-  if(x.code!=='CFG-OK')return x;
-  if(!m||m.invalid)return {value:v,code:'PAGE-CONFIG',message:'本机配置可读取，但本页连接尚未正确载入'};
-  if(m.enabled!==v.enabled)return {value:v,code:'CFG-STATE',message:'本页与本机保存的启用状态不一致'};
-  if(!r14Origin(v)||r14Origin(v)!==r14Origin(m)||String(v.url||'')!==String(m.url||''))return {value:v,code:'CFG-ADDRESS',message:'本页与本机保存的同步地址不一致'};
-  if(String(v.token||'')!==String(m.token||''))return {value:v,code:'CFG-SECRET',message:'本页与本机保存的同步密钥不一致（不显示密钥）'};
-  if(raw!==_cfObservedCfg)return {value:v,code:'CFG-UPDATED',message:'本机连接或版本标记已更新，本页尚未重新核验'};
-  return {value:v,code:'CFG-MATCH',message:'本页与本机保存的连接字段一致'};
-}
-function r14PaintReconnect(){
-  const e=document.getElementById('cf-reconnect-diagnostic');if(e)e.textContent=r15ConfigSummary()+(typeof r21ReconnectDiagnostic==='function'&&r21ReconnectDiagnostic()?'\n'+r21ReconnectDiagnostic():'');
-  const b=document.getElementById('cf-reconnect-button');if(b)b.disabled=!!_r14ReconnectBusy;
-}
-function r14OpenReconnect(){
-  const p=document.getElementById('cf-reconnect-panel');if(p)p.open=true;r14PaintReconnect();
-}
-function r14ReconnectResult(message){const e=document.getElementById('cf-reconnect-result');if(e)e.textContent=message;}
-function r14Fail(message,code){const e=r9Fail(message,'blocked');e.r14Code=code;return e;}
-function r14Ready(own){
-  if((!own&&(_cfBusy||_r9ImportBusy||_r14ReconnectBusy))||_syncing||_pullBusy||_doitPreparing||_doitPollRunning||_cfLegacyInFlight)throw r14Fail('有导入或同步尚未结束；本次没有重连。','BUSY');
-  if(_pageLeaving)throw r14Fail('页面正在离开；本次没有重连。','LEAVING');
-  if(DOIT_ID_BLOCKED||_doitScopeError)throw r14Fail('编号或独立存储需要核对；先保留备份，不要清空。','IDENTITY');
-  if(cfEditorActive()||cfMemoryVisible())throw r14Fail('请先保存正在编辑的内容，并返回仪表盘后操作。','EDITING');
-  if(typeof tOn!=='undefined'&&tOn)throw r14Fail('请先结束当前计时；不会中断或丢弃计时记录。','TIMER');
-  if(!_netOnline())throw r14Fail('当前离线；连接和数据均未更改，联网后再试。','OFFLINE');
-}
-function r14Acknowledged(){return !!document.getElementById('cf-reconnect-ack')?.checked;}
-function r14Recheck(g,modelCfg,candidate,consent){
-  r14Ready(true);
-  if(!r9SameGuard(g)||JSON.stringify(_cfCfg)!==modelCfg)throw r14Fail('核验期间本页或本机存档又有修改；未继续重连，不会覆盖新修改。','LOCAL-CHANGED');
-  const id=cfConfigId(candidate),acknowledged=consent?(consent.id===id&&(consent.readonly===true||consent.confirmed===true)):r14Acknowledged();
-  if(cfConfigId(cfInput())!==id||!acknowledged)throw r14Fail('核验期间输入的连接或确认发生变化；未继续重连。','INPUT-CHANGED');
-  if(consent&&consent.createEmpty&&!document.getElementById('cf-ack-order')?.checked)throw r14Fail('首次建立空云端的最新设备确认发生变化；没有建立云端。','ORDER-CHANGED');
-}
-function r14PinnedRevision(candidate,configs){
-  let pin={revision:0,sha256:null};const byRevision=new Map();
-  for(const c of configs){
-    // A token rotation must not erase the rollback pin for the same Worker URL.
-    if(!cfPlain(c)||r14Origin(c)!==candidate.url)continue;
-    const n=c.lastRev===undefined?0:c.lastRev;
-    if(!Number.isSafeInteger(n)||n<0)throw r14Fail('同一地址的本机云端版本标记异常；未丢弃回退保护，请保留备份。','PIN-FORMAT');
-    if(n>0){
-      if(!/^[a-f0-9]{64}$/.test(c.lastSha||''))throw r14Fail('同一地址的本机版本校验信息缺失；未丢弃回退保护。','PIN-HASH');
-      if(byRevision.has(n)&&byRevision.get(n)!==c.lastSha)throw r14Fail('同一云端版本的两份本机校验信息不一致；未解除保护。','PIN-CONFLICT');
-      byRevision.set(n,c.lastSha);if(n>pin.revision)pin={revision:n,sha256:c.lastSha};
-    }
-  }
-  return pin;
-}
-function r14CheckRemote(remote,pin){
-  if(remote.revision===0||!remote.envelope)throw r14Fail('这个云端为空。安全重连不会建库或用本机覆盖空库；请核对另一台正在使用的同步地址。','REMOTE-EMPTY');
-  if(remote.revision<pin.revision||(remote.revision===pin.revision&&pin.revision>0&&remote.sha256!==pin.sha256))throw r14Fail('云端版本回退或同版内容不一致；未解除保护。请核对是否仍为原来的数据库。','REMOTE-ROLLBACK');
-}
-/* r21: one explicitly consented, transaction-bound retry, not credential recovery
-   during normal saves/boot/automatic sync. No alternate destination or new store.
-   The proof records exact writes and the live page at the checked local commit.
-   It is private in-memory state; diagnostics contain presence/phase only. */
-var _r21ReconnectTrace=null;
-function r21ReconnectPhase(phase,code,retry){
-  const state=key=>{try{const x=localStorage.getItem(key);return x===null||x===''?'缺失':'存在';}catch(e){return '不可读';}};
-  const old=_r21ReconnectTrace;
-  _r21ReconnectTrace={phase:phase,code:/^[A-Z0-9-]{1,40}$/.test(code||'')?code:'',retry:retry===undefined?(old&&old.retry||0):retry,primary:state(CF_SYNC_CFG_KEY),checkpoint:state(R15_CFG_KEY)};
-}
-function r21ReconnectDiagnostic(){
-  const x=_r21ReconnectTrace;if(!x)return '';
-  return '本次修复阶段：'+x.phase+'；主连接：'+x.primary+'；核验副本：'+x.checkpoint+'；重存：'+x.retry+'/1'+(x.code?'；原因：'+x.code:'')+'。诊断不含地址、密钥或卡片内容。';
-}
-async function r21VerifyReconnected(next,receipt,candidate,consent,remote,confirmed){
-  const raw=JSON.stringify(next),journal=r15PackCfg(raw),modelCfg=raw,proof=receipt&&receipt.configProof;
-  r21ReconnectPhase('连接写入后的保留核验','',0);
-  try{return await r15VerifyConfigStable('连接修复后');}
-  catch(first){
-    // Only BOTH ABSENT after OUR checked commit can enter. Different/present,
-    // unreadable or unverified records are evidence, never an overwrite permit.
-    if(!first||first.r15Code!=='CFG-MISSING'||!confirmed||!proof||proof.slots[CF_SYNC_CFG_KEY]!==raw||proof.slots[R15_CFG_KEY]!==journal)throw first;
-    const missingGuard=()=>{
-      if(!_r14ReconnectBusy||!_r9ImportBusy||!_cfBusy||!_r15CfgVerifying||_cfMultiTabConflict||_cfStoreBlocked||_cfObservedCfg!==raw||_r15ObservedCheckpoint!==journal)throw r14Fail('连接修复的核验状态已变化；没有重新保存或上传。','LOCAL-CHANGED');
-      const p=localStorage.getItem(CF_SYNC_CFG_KEY),j=localStorage.getItem(R15_CFG_KEY);
-      if((p!==null&&p!=='')||(j!==null&&j!==''))throw r15CfgError('CFG-CHANGED','连接出现了不同或新写入的记录；没有重新保存或自动采用，也没有上传。');
-      const g={model:proof.model,liveSignature:proof.liveSignature,slots:Object.assign({},proof.slots,{[CF_SYNC_CFG_KEY]:p,[R15_CFG_KEY]:j})};
-      r14Recheck(g,modelCfg,candidate,consent);return g;
-    };
-    missingGuard();r21ReconnectPhase('两份连接暂缺，重新核对其他页面');
-    if(await r9OtherPageOpen())throw r14Fail('连接核验期间有另一 Doit 页面回应；已停止重新保存，没有上传。','PEER');
-    missingGuard();r21ReconnectPhase('两份连接暂缺，重新只读核对原云端');
-    const fresh=await cfRead(candidate);const g=missingGuard();
-    r14CheckRemote(fresh,{revision:remote.revision,sha256:remote.sha256});
-    if(fresh.revision!==remote.revision||fresh.sha256!==remote.sha256)throw r14Fail('连接重新核验期间云端已有新变化；已保留本机合并记录，没有重新保存连接或上传。','REMOTE-CHANGED');
-    // The user already explicitly confirmed these exact input credentials.
-    // Rebind only from those inputs and this commit receipt, never from an
-    // absent slot, historical in-page checkpoint, or a speculative fallback.
-    r21ReconnectPhase('同一操作内重新保存并回读连接','',1);
-    const expected=r9WriteChecked([[CF_SYNC_CFG_KEY,raw],[R15_CFG_KEY,journal]],g);
-    const retained={model:g.model,liveSignature:g.liveSignature,slots:expected};
-    _r15CfgIssue='';
-    try{await r15VerifyConfigStable('同次连接重存后');}
-    catch(second){
-      if(second&&['CFG-MISSING','CFG-NOT-RETAINED'].includes(second.r15Code))throw r15CfgError('CFG-NOT-RETAINED','同一操作内重新保存后，两份连接仍未能保留；已停止，没有上传。请保留当前页面。下方诊断会显示失败阶段，不要反复点按钮或清除网站数据。');
-      throw second;
-    }
-    r14Recheck(retained,modelCfg,candidate,consent);
-    _r15CfgRestores++;r21ReconnectPhase('同次重存已通过保留核验','',1);return true;
-  }
-}
-
-async function r15ReconnectAndSync(mode){
-  const direct=mode==='manual',auto=direct&&(cfIsActive()?_cfCfg.auto===true:true);if(!direct)r14OpenReconnect();let candidate,consent=null;
-  const result=message=>{r14ReconnectResult(message);if(direct)cfSetTest(message);};
-  const checkRemote=(remote,pin)=>{
-    if(direct&&remote.revision===0){
-      if(pin.revision>0)throw r14Fail('云端突然为空，低于本机保留的版本；没有建库或上传。请核对原同步服务。','REMOTE-ROLLBACK');
-      if(!document.getElementById('cf-ack-order')?.checked)throw r14Fail('云端目前为空。只有首次建立云端时，才需勾选“这台有最新进度”；已有云端的设备请先核对地址。没有上传。','REMOTE-EMPTY');
-      consent.createEmpty=true;return;
-    }
-    r14CheckRemote(remote,pin);
-  };
-  try{
-    r14Ready(false);candidate=cfInput();if(direct)consent={id:cfConfigId(candidate),readonly:true,confirmed:false,createEmpty:false};
-    if(!direct&&!r14Acknowledged())throw r14Fail('请勾选“已与另一台核对同一连接”。备份由你选择，不需要导出或重新导入卡包。','ACK');
-  }catch(e){result('未开始重连：['+(e.r14Code||'INPUT')+'] '+e.message);return false;}
-  r21ReconnectPhase('本机预检','',0);
-  _r14ReconnectBusy=true;_r9ImportBusy=true;_cfBusy=true;cfPaint();let ready=false,committed=false,confirmed=false;
-  try{
-    r21ReconnectPhase('核验本机和其他页面');
-    result('正在核验本机连接和其他页面；尚未写入本机，也未上传。');
-    if(await r9OtherPageOpen())throw r14Fail('仍有另一 Doit 页面回应；请保留各页数据并关闭多余页面。没有写入或上传。','PEER');
-    r14Ready(true);
-    const g=r9ReadGuard(),modelCfg=JSON.stringify(_cfCfg),stored=r14StoredConfig(g.slots[CF_SYNC_CFG_KEY]);
-    r14Recheck(g,modelCfg,candidate,consent);
-    const checkpoint=r15UnpackCfg(g.slots[R15_CFG_KEY]);
-    const observedCheckpoint=r15UnpackCfg(_r15ObservedCheckpoint);
-    const pins=[_cfCfg,stored.value,checkpoint&&checkpoint.cfg,observedCheckpoint&&observedCheckpoint.cfg];
-    if(_cfTested&&r14Origin(_cfTested)===candidate.url)pins.push({url:candidate.url,lastRev:_cfTested.revision,lastSha:_cfTested.sha256});
-    const pin=r14PinnedRevision(candidate,pins);
-    r9EnsureSafety(g);
-    result('正在只读校验上方填写的连接；不会自动选择存档里的另一个地址。尚未修改连接或上传。');
-    r21ReconnectPhase('首次只读核对输入连接');
-    const first=await cfRead(candidate);r14Recheck(g,modelCfg,candidate,consent);checkRemote(first,pin);
-    const oldOrigin=r14Origin(_cfCfg),storedOrigin=r14Origin(stored.value),known=[oldOrigin,storedOrigin].filter(Boolean);
-    const changed=known.length&&!known.includes(candidate.url)?'注意：上方地址不同于可读取的旧连接，必须由你确认它与另一台当前正在使用的地址完全一致。\n\n':'';
-    const phase=first.revision===0?'云端为空；仅由这台已确认有最新进度的设备首次建立。':'将合并本页、本机存档与已核验的云端，不清空、不建库、不强制覆盖。';
-    if(!confirm((direct?'确认两台设备使用上方同一套同步服务？':'安全重新绑定本机连接')+'\n\n同步地址：'+candidate.url+'\n云端版本：'+first.revision+'（完整只读校验通过；密钥不显示）\n\n'+changed+'请确认上方地址和密钥属于另一台当前使用的同一套 Doit 同步服务，并已结束其他 Doit 页面的编辑。备份可选，没有勾选就不会下载文件。\n\n'+phase+'\n核验保存后立即按原读云、合并、CAS 和服务器回执流程同步。'+(direct?'':'重连后自动同步暂关。')+'继续？')){
-      result('已取消；没有改写连接、合并本机或上传，原有保护保留。');return false;
-    }
-    confirmed=true;if(consent){consent.readonly=false;consent.confirmed=true;}
-    r14Recheck(g,modelCfg,candidate,consent);
-    result('正在再次只读核对云端版本；确认期间有变化就停止，不盲目放行。');
-    r21ReconnectPhase('确认后的第二次只读核验');
-    const check=await cfRead(candidate);r14Recheck(g,modelCfg,candidate,consent);checkRemote(check,pin);
-    if(check.revision!==first.revision||check.sha256!==first.sha256)throw r14Fail('云端在确认期间发生变化；本次未写入，请等另一台同步结束后再点本按钮重新核验。','REMOTE-CHANGED');
-    r21ReconnectPhase('合并本页、本机和云端原记录');
-    let merged=r9LocalEnvelope(g);merged.dashboard=r9StampUnsaved(merged.dashboard);
-    const saved=r9ParseRaw(g.slots[KEY],'本机仪表盘');
-    if(saved){const d=r9Dashboard(saved),s=d.srs?r9Srs(d.srs):null;merged=cfMergeEnvelope(merged,{format:CF_SYNC_FORMAT,dashboard:d,srs:s,session:s&&s.session||null});}
-    if(check.envelope)merged=cfMergeEnvelope(merged,check.envelope);
-    // We have merged this verified remote row, so pin it without claiming an upload ACK.
-    const next={enabled:true,auto:auto,url:candidate.url,token:candidate.token,lastRev:check.revision,lastSha:check.sha256,lastSyncTs:0,allowCreate:direct&&check.revision===0};
-    r14Recheck(g,modelCfg,candidate,consent);
-    r21ReconnectPhase('写入并当场回读合并记录和连接');
-    _r15CfgVerifying=true;const receipt=r9CommitEnvelope(merged,g,next);committed=true;
-    await r21VerifyReconnected(next,receipt,candidate,consent,check,confirmed);
-    cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;clearTimeout(_splitAutoTimer);_splitAutoTimer=0;clearTimeout(_cfTimer);_cfTimer=0;
-    _cfTested=null;
-    if(receipt.reloadError)throw r14Fail('本机合并已保存，但记忆卡页面的重新载入尚未确认；保持暂停，没有上传。请保留保护备份。','MEMORY-RELOAD');
-    result('本机连接和合并记录已核验保存；尚未获服务器确认，接下来按原读云、合并、CAS 和回执流程同步。');ready=true;
-  }catch(e){
-    const code=e.r15Code||e.r14Code||(e.r9Code==='write'?'LOCAL-WRITE':'VERIFY');
-    if(committed){_cfHold=true;cfSetDirty(true);}
-    const phase=_r21ReconnectTrace&&_r21ReconnectTrace.phase||'本机预检';r21ReconnectPhase(phase,code);
-    const detail=String(e&&e.message||'核验未完成。').replace(new RegExp('^\\['+code+'\\]\\s*'),'');
-    const message='重连未完成：['+code+'] '+detail+' '+r21ReconnectDiagnostic()+' 请保留原备份；不要清除网站数据。';
-    result(message);showToast(message,'orange');
-  }finally{
-    _cfBusy=false;_r9ImportBusy=false;_r15CfgVerifying=false;if(!ready)_r14ReconnectBusy=false;cfPaint();
-  }
-  if(!ready)return false;
-  try{
-    r21ReconnectPhase('按原 CAS 流程等待服务器确认');
-    const ok=await cfSync(true);
-    r21ReconnectPhase(ok?'服务器已确认本机本次同步':'服务器尚未确认本次同步',ok?'':'SYNC-PENDING');
-    result(ok?(direct?'✅ 服务器已确认本次同步；以后直接点“立即同步并等待确认”，不用先做只读检查。':'✅ 服务器已确认本次同步。本机连接已修复；自动同步暂关，需要时可点“开启自动同步”。'):(r15ConfigStored()?'本机连接与合并记录已保存，但本次尚未获服务器确认：':'本机连接没有稳定保存；没有确认同步：')+(_cfError||'请查看同步状态。')+(direct?' 本机修改仍待确认；可直接重试同一个同步按钮，不用重新只读测试。':' 自动同步保持关闭；不需要重复导出文件。'));
-    return ok;
-  }finally{_r14ReconnectBusy=false;cfPaint();}
-}
-
-async function r14ReconnectAndSync(){return r15ReconnectAndSync();}
-function r9RecoveryCfg(raw){
-  let v;try{v=r9ParseRaw(raw,'本机同步配置');}catch(e){const status=r14ConfigStatus(raw);r14OpenReconnect();throw r9Fail('['+status.code+'] '+status.message+'；普通合并未执行，请用“修复连接并同步”。','blocked');}
-  if(!cfPlain(v)||v.enabled!==true||v.invalid||cfConfigId(v)!==cfConfigId(_cfCfg)){const status=r14ConfigStatus(raw);r14OpenReconnect();throw r9Fail('['+status.code+'] '+status.message+'；普通合并未执行。请用下方“修复连接并同步”，不要重复启用，也不要发送密钥。','blocked');}
-  const next=Object.assign({},v),memRev=Number(_cfCfg.lastRev)||0,storedRev=Number(v.lastRev)||0;
-  if(memRev===storedRev&&memRev>0&&_cfCfg.lastSha&&v.lastSha&&_cfCfg.lastSha!==v.lastSha)throw r9Fail('同一云端版本的校验信息不一致；已停止，请保留备份。','blocked');
-  if(memRev>storedRev){next.lastRev=memRev;next.lastSha=_cfCfg.lastSha;next.lastSyncTs=_cfCfg.lastSyncTs;}
-  if((Number(next.lastRev)||0)>0)next.allowCreate=false;return next;
-}
-async function cfRecoverLocal(){
-  if(!cfIsActive()){showToast('本入口仅处理已启用Cloudflare的本机冲突','orange');return false;}
-  if(_r9ImportBusy){showToast('正在处理导入，请等完成','orange');return false;}_r9ImportBusy=true;
-  try{
-    r9AssertReady(true);
-    if(typeof tOn!=='undefined'&&tOn)throw r9Fail('请先结束计时并备份，再合并本机冲突。','blocked');
-    if(await r9OtherPageOpen())throw r9Fail('仍检测到另一Doit页面；请先分别备份、关闭其他页面后再试。没有写入或上传。','blocked');
-    r9AssertReady(true);const g=r9ReadGuard(),cfg=r9RecoveryCfg(g.slots[CF_SYNC_CFG_KEY]);
-    r9EnsureSafety(g);
-    if(!confirm('将合并“本页尚未保存的数据”和“本机最新存档”，回读核验后再解除暂停。\n\n备份可选，不需要先导出文件。请结束其他Doit页面（含旧版）的编辑。不会清空数据，也不会直接覆盖云端。确认继续？'))return false;
-    if(!r9SameGuard(g))throw r9Fail('确认期间又有修改；未合并。请重新备份并关闭其他页面后再试。','blocked');
-    let merged=r9LocalEnvelope(g);merged.dashboard=r9StampUnsaved(merged.dashboard);
-    const stored=r9ParseRaw(g.slots[KEY],'本机仪表盘');
-    if(stored){const d=r9Dashboard(stored),s=d.srs?r9Srs(d.srs):null;merged=cfMergeEnvelope(merged,{format:CF_SYNC_FORMAT,dashboard:d,srs:s,session:s&&s.session||null});}
-    r9CommitEnvelope(merged,g,cfg);_cfObservedCfg=localStorage.getItem(CF_SYNC_CFG_KEY);
-    cfPaint();showToast('本页与本机记录已安全合并并核验；现在可重新导入或立即同步');
-    if(_cfCfg.auto)cfQueue(1200);return true;
-  }catch(e){showToast((e&&e.message)||'未能完成本机合并，请保留备份','orange');cfPaint();return false;}
-  finally{_r9ImportBusy=false;}
-}
+/* Cloud connections are explicitly configured in JSONBin settings above. */
 
 function clearAllData(){
   if(!confirm('确认清空所有本地数据？此操作不可恢复！')) return;
@@ -8503,7 +7768,7 @@ function init(){
     if(!document.hidden){
       safeRun(updateCountdowns);safeRun(renderSchedule);
       // A foreground check is a read-only root GET unless remote data changed.
-      if(!cfIsActive()&&CLOUD.autoSync&&CLOUD.apiKey&&CLOUD.binId&&!_syncHold){
+      if(CLOUD.autoSync&&CLOUD.apiKey&&CLOUD.binId&&!_syncHold){
         if(_pendingSave)queueCloudSave();else doitPollVisible(true).catch(()=>{});
       }
     }else{
@@ -8540,356 +7805,122 @@ function init(){
     }
   });
   // On startup, inspect the root only when there is no pending local edit.
-  if(!cfIsActive()&&CLOUD.autoSync&&CLOUD.apiKey&&CLOUD.binId&&!_syncHold){
+  if(CLOUD.autoSync&&CLOUD.apiKey&&CLOUD.binId&&!_syncHold){
     if(_pendingSave)queueCloudSave();else setTimeout(function(){doitPollVisible(true).catch(()=>{});},1200);
   }
   window.addEventListener('online',function(){
-    if(cfIsActive()||!CLOUD.autoSync||!CLOUD.apiKey||!CLOUD.binId||_syncHold)return;
+    if(!CLOUD.autoSync||!CLOUD.apiKey||!CLOUD.binId||_syncHold)return;
     if(_pendingSave)queueCloudSave();else doitPollVisible(true).catch(()=>{});
   });
 }
-/* Doit Cloudflare D1 sync v1. The previous JSONBin configuration is separate.
-   A read-only connection test does not activate synchronization or alter data. */
-/* r15: a checked local checkpoint for connection settings only; no card/database migration. */
-const R15_CFG_KEY='doit2026_cf_connection_checkpoint_v1';
-const R15_CFG_FORMAT='doit-connection-checkpoint-v1';
-var _r15ObservedCheckpoint=null,_r15CfgIssue='',_r15CfgVerifying=false,_r15CfgRestores=0;
-function r15CfgError(code,message){
-  _r15CfgIssue=code;const e=cfError('['+code+'] '+message);e.r15Code=code;return e;
+/* Shared local validation/merge helpers; no Worker sync service. */
+const DOIT_ENVELOPE_FORMAT='doit-local-envelope-v1';
+function jsonbinError(message,code,retryable){const e=new Error(message);e.code=code||'JSONBIN_SAFE_STOP';e.retryable=retryable===true;return e;}
+function jsonbinBusy(){return !!(_syncing||_pullBusy||_doitPreparing||_doitPollRunning||_jsonbinInFlight||_r9ImportBusy);}
+function jsonbinConfigId(){return String(CLOUD.apiKey||'')+'\n'+String(CLOUD.binId||'');}
+function jsonbinEndConfigEdit(){const el=document.activeElement;if(el&&['cfg-api-key','cfg-bin-id','doit-connect-code'].includes(el.id))el.blur();}
+function jsonbinValidateSelection(key,id,required){
+  if(!key||key.length>2048||/[\r\n]/.test(key))throw jsonbinError('请在本设备填写自己的 JSONBin Master Key，不要发到聊天里。','JSONBIN_KEY');
+  if((required||id)&&!/^[a-f0-9]{24}$/i.test(id))throw jsonbinError('请填写24位 Bin ID 或手机的 DOIT3 连接码。','JSONBIN_BIN_ID');
+  if(id&&CLOUD.legacySourceBinId&&id.toLowerCase()===CLOUD.legacySourceBinId.toLowerCase())throw jsonbinError('这是原共用 Bin，不能作为 Doit 专用云端。','DOIT_FOREIGN_BIN');
 }
-function r15CfgObject(raw){
-  if(typeof raw!=='string'||!raw||raw.length>65536)return null;
-  try{const c=JSON.parse(raw);return cfPlain(c)&&typeof c.enabled==='boolean'&&!c.invalid?c:null;}catch(e){return null;}
+function jsonbinStoreSelection(key,id,auto){
+  const next={apiKey:key,binId:id,autoSync:auto===true,exclusiveScope:1,jsonbinOnlySetup:1,lastSyncTs:0,legacySourceBinId:CLOUD.legacySourceBinId||''};if(id)next.splitApprovedBin=id;
+  saveCloudCfg(next,true);CLOUD=next;_jsonbinSetupRequired=false;_jsonbinSetupNote='';_splitObserved=null;_syncLatestRemote=null;_pulledOnce=false;_lastPullOk=0;_doitPollLast=0;_pendingSave=true;_markSyncPending(true);_clearSyncHold();
+  cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;clearTimeout(_splitAutoTimer);_splitAutoTimer=0;
 }
-function r15ValidCfg(c){
-  if(!cfPlain(c)||typeof c.enabled!=='boolean'||c.invalid)return false;
-  if(c.enabled&&(!r14Origin(c)||!/^https:\/\//.test(c.url)||!/^[A-Za-z0-9_-]{32,128}$/.test(c.token||'')))return false;
-  return true;
+function localAssertDashboard(){
+  if(localStorage.getItem(KEY)!==_localObservedDashboard){_localConflict=true;throw r9Fail('本页与本机仪表盘存在不同修改；没有覆盖，请先合并本机记录。','conflict');}
 }
-function r15PackCfg(raw){
-  if(!r15ValidCfg(r15CfgObject(raw)))throw r15CfgError('CFG-FORMAT','连接设置格式不完整；没有启用或上传。');
-  return JSON.stringify({format:R15_CFG_FORMAT,configRaw:raw,sha256:splitShaFallback(new TextEncoder().encode(raw))});
+function localRecordFailure(e,message){
+  _localStoreBlocked=true;if(e&&e.r9Code==='conflict')_localConflict=true;_localError=message||e&&e.message||'本机保存尚未通过回读核验。';localPaintSave();
 }
-function r15UnpackCfg(raw){
-  if(typeof raw!=='string'||!raw||raw.length>140000)return null;
-  try{const x=JSON.parse(raw);if(!cfPlain(x)||x.format!==R15_CFG_FORMAT||typeof x.configRaw!=='string'||x.configRaw.length>65536||!/^[a-f0-9]{64}$/.test(x.sha256||'')||splitShaFallback(new TextEncoder().encode(x.configRaw))!==x.sha256)return null;
-    const cfg=r15CfgObject(x.configRaw);return r15ValidCfg(cfg)?{raw:x.configRaw,cfg:cfg}:null;
-  }catch(e){return null;}
+function localPaintSave(){
+  const el=document.getElementById('local-save-status');if(el){el.textContent=_localStoreBlocked||_localConflict?'⚠️ '+(_localError||'本机记录需合并核验；当前页面不要关闭。'):'本机保存与云端同步分别核验；不会因缺少云配置而禁止保存记忆卡。';el.style.color=_localStoreBlocked||_localConflict?'#b45309':'#64748b';}
+  const recovery=document.getElementById('local-save-recovery');if(recovery)recovery.hidden=!(_localStoreBlocked||_localConflict);
 }
-function r15LoadCfg(){
-  try{
-    const p=localStorage.getItem(CF_SYNC_CFG_KEY);
-    if(p!==null&&p!==''){
-      const c=r15CfgObject(p);if(c)return c;
-      _r15CfgIssue='CFG-FORMAT';return {enabled:true,auto:false,invalid:true};
-    }
-    const j=localStorage.getItem(R15_CFG_KEY);if(!j)return null;
-    const saved=r15UnpackCfg(j);if(!saved){_r15CfgIssue='CFG-CHECKPOINT';return {enabled:true,auto:false,invalid:true};}
-    // Only an intact, locally written checkpoint can restore a missing primary.
-    // Never replace a present different destination, disabled config or changed token.
-    if(localStorage.getItem(CF_SYNC_CFG_KEY)!==p||localStorage.getItem(R15_CFG_KEY)!==j)throw Error('changed');
-    localStorage.setItem(CF_SYNC_CFG_KEY,saved.raw);
-    if(localStorage.getItem(CF_SYNC_CFG_KEY)!==saved.raw||localStorage.getItem(R15_CFG_KEY)!==j)throw Error('readback');
-    _r15CfgRestores++;return saved.cfg;
-  }catch(e){_r15CfgIssue='CFG-READ';return {enabled:true,auto:false,invalid:true};}
+function jsonbinAssertLocalReady(){
+  if(_doitScopeError||DOIT_ID_BLOCKED)throw jsonbinError('本机独立存储或卡片编号需要核对；没有开始上传。','LOCAL_SCOPE');
+  localAssertDashboard();const api=typeof memoryApi==='function'?memoryApi():null;
+  if(api&&api.failed||typeof __memoryOpening!=='undefined'&&__memoryOpening||typeof __memoryFailed!=='undefined'&&__memoryFailed)throw jsonbinError('记忆卡页面尚未完整初始化；请先完成页面重试，本机记录没有清除。','LOCAL_MEMORY_STARTUP');
+  if(_localStoreBlocked||_localConflict||api&&api.hasUnsaved&&api.hasUnsaved())throw jsonbinError('本机还有尚未核验保存的修改；请保留当前页面，先核验并合并本机记录。','LOCAL_UNSAVED');
+  if(_pageLeaving)throw jsonbinError('页面正在离开，未确认本次同步。','LOCAL_LEAVING',true);
+  if(doitEditorActive()||doitMemoryVisible())throw jsonbinError('请先保存正在编辑的内容并返回仪表盘；同步暂缓，不覆盖正在学习的记忆卡。','LOCAL_EDITING',true);
 }
-function r15RecordConfig(raw,mirrorOnly){
-  const checkpoint=r15PackCfg(raw),g=r9ReadGuard();
-  const writes=mirrorOnly?[[R15_CFG_KEY,checkpoint]]:[[CF_SYNC_CFG_KEY,raw],[R15_CFG_KEY,checkpoint]];
-  const expected=r9WriteChecked(writes,g);
-  if(expected[CF_SYNC_CFG_KEY]!==raw||expected[R15_CFG_KEY]!==checkpoint)throw r15CfgError('CFG-WRITE','连接设置回读未通过；未启用或上传。');
-  _cfObservedCfg=raw;_r15ObservedCheckpoint=checkpoint;_r15CfgIssue='';return expected;
-}
-function r15BootConfig(){
-  if(!_cfCfg||_cfCfg.invalid)return;
-  try{
-    const p=localStorage.getItem(CF_SYNC_CFG_KEY),j=localStorage.getItem(R15_CFG_KEY);
-    if(p!==_cfObservedCfg||!r15ValidCfg(r15CfgObject(p)))throw r15CfgError('CFG-CHANGED','连接设置在载入期间变化；请点“修复连接并同步”。');
-    const expected=r15PackCfg(p);
-    if(j===expected){_r15ObservedCheckpoint=j;_r15CfgIssue='';return;}
-    if(j){
-      const saved=r15UnpackCfg(j);
-      // An existing disagreeing checkpoint is evidence, not permission to choose one silently.
-      if(!saved||cfConfigId(saved.cfg)!==cfConfigId(_cfCfg)||saved.cfg.enabled!==_cfCfg.enabled||Number(saved.cfg.lastRev||0)>Number(_cfCfg.lastRev||0)||(saved.cfg.lastRev===_cfCfg.lastRev&&saved.cfg.lastRev>0&&saved.cfg.lastSha!==_cfCfg.lastSha))throw r15CfgError('CFG-SLOTS-DIFFER','两份本机连接记录不一致；请核对上方连接后点“修复连接并同步”。不是备份文件冲突。');
-    }
-    r15RecordConfig(p,true);
-  }catch(e){_cfHold=true;_r15CfgIssue=e.r15Code||'CFG-WRITE';_cfError=e.r15Code?e.message:'[CFG-WRITE] 本机连接设置尚未核验保存；请点“修复连接并同步”，不要求导出文件。';}
-}
-function r15RestoreSlot(key,value,expectedOther){
-  const g=r9ReadGuard(),other=key===CF_SYNC_CFG_KEY?R15_CFG_KEY:CF_SYNC_CFG_KEY;
-  if((g.slots[key]!==null&&g.slots[key]!=='')||g.slots[other]!==expectedOther)throw r15CfgError('CFG-CHANGED','连接记录出现了新的不同值；没有覆盖，请点“修复连接并同步”核对。');
-  r9WriteChecked([[key,value]],g);_r15CfgRestores++;
-}
-function r15EnsureConfigNow(stage){
-  if(!cfIsActive())return true;
-  if(_cfCfg.invalid)throw r15CfgError('CFG-FORMAT','当前连接设置无法读取；请核对上方地址和密钥后点“修复连接并同步”。');
-  try{
-    const expected=_cfObservedCfg,saved=r15CfgObject(expected);
-    if(!r15ValidCfg(saved)||cfConfigId(saved)!==cfConfigId(_cfCfg)||saved.enabled!==_cfCfg.enabled)throw r15CfgError('CFG-UNVERIFIED','本页连接尚无核验过的本机记录；请点“修复连接并同步”。');
-    let p=localStorage.getItem(CF_SYNC_CFG_KEY),j=localStorage.getItem(R15_CFG_KEY);
-    if(p!==expected){
-      const checkpoint=r15UnpackCfg(j);
-      if((p===null||p==='')&&j===_r15ObservedCheckpoint&&checkpoint&&checkpoint.raw===expected){r15RestoreSlot(CF_SYNC_CFG_KEY,expected,j);p=localStorage.getItem(CF_SYNC_CFG_KEY);}
-      else{
-        if(p!==null&&p!=='')_cfMultiTabConflict=true;
-        throw r15CfgError(p===null||p===''?'CFG-MISSING':'CFG-CHANGED',p===null||p===''?'本机连接设置读回为空，且没有匹配的核验副本；本次没有上传。请点“修复连接并同步”，不需要反复导出。':'本机连接出现不同设置；没有自动采用或覆盖，请核对后点“修复连接并同步”。');
-      }
-    }
-    if(_r15ObservedCheckpoint===null&&j===null){r15RecordConfig(expected,true);j=localStorage.getItem(R15_CFG_KEY);}
-    if(j!==_r15ObservedCheckpoint){
-      const checkpoint=r15UnpackCfg(_r15ObservedCheckpoint);
-      if((j===null||j==='')&&p===expected&&checkpoint&&checkpoint.raw===expected){r15RestoreSlot(R15_CFG_KEY,_r15ObservedCheckpoint,p);j=localStorage.getItem(R15_CFG_KEY);}
-      else{if(j!==null&&j!=='')_cfMultiTabConflict=true;throw r15CfgError('CFG-CHECKPOINT-CHANGED','连接核验副本未能保持一致；本次没有上传。请点“修复连接并同步”。');}
-    }
-    const accepted=r15UnpackCfg(_r15ObservedCheckpoint);
-    if(!accepted||accepted.raw!==expected)throw r15CfgError('CFG-SLOTS-DIFFER','两份连接记录不一致，不能自动选择其一；请核对上方连接后点“修复连接并同步”。不是备份文件冲突。');
-    if(localStorage.getItem(CF_SYNC_CFG_KEY)!==expected||localStorage.getItem(R15_CFG_KEY)!==_r15ObservedCheckpoint)throw r15CfgError('CFG-NOT-RETAINED','连接设置写入后未能保留；本次没有确认同步，不需要反复导出。');
-    _r15CfgIssue='';return true;
-  }catch(e){
-    if(e&&e.r15Code)throw e;
-    throw r15CfgError('CFG-WRITE','本机仍无法保存或回读连接设置；本次没有确认同步。请保留当前页面，不要清除网站数据。');
+function jsonbinPayload(g){
+  const env=r9LocalEnvelope(g),p=stripImgs(env.dashboard);p._doitExclusive=1;
+  if(env.srs){
+    p.srs=normalizeForIdMerge(doitClone(env.srs));if(env.session)p.srs.session=doitClone(env.session);
+    // Use the same empty defaults that the unchanged mergeSrs materializes.
+    // This is a wire clone, not an edit to local cards or their study algorithm.
+    p.srs.meta=p.srs.meta||{};
+    for(const [k,v] of [['cfgAt',0],['deletedDeck',[]],['deletedIds',[]]])if(!Object.prototype.hasOwnProperty.call(p.srs.meta,k))p.srs.meta[k]=v;
+    if(!Object.prototype.hasOwnProperty.call(p.srs,'session'))p.srs.session=null;
   }
+  if(env.session)p.session=doitClone(env.session);return p;
 }
-async function r15VerifyConfigStable(stage){
-  const p=_cfObservedCfg,j=_r15ObservedCheckpoint,id=cfConfigId(_cfCfg);
-  for(const delay of [0,160]){
-    await new Promise(resolve=>setTimeout(resolve,delay));
-    if(_pageLeaving)throw r15CfgError('CFG-INTERRUPTED','页面正在离开；本次没有确认同步。');
-    if(_cfObservedCfg!==p||_r15ObservedCheckpoint!==j||cfConfigId(_cfCfg)!==id)throw r15CfgError('CFG-CHANGED','连接在核验期间变化；没有继续上传。');
-    r15EnsureConfigNow(stage);
-  }
-  return true;
+function jsonbinRemoteEnvelope(remote){
+  if(doitPlain(remote)&&remote._doitExclusive===1&&remote.kind==='doit-exclusive-initializing'&&!remote.logs&&!remote.checks&&!remote.srs)return {format:DOIT_ENVELOPE_FORMAT,dashboard:{logs:[],checks:{}},srs:null,session:null};
+  const d=r9Dashboard(remote),s=r9Srs(d.srs||null),q=chooseStudySession(s&&s.session,r9Session(d.session||null),(s&&s.meta&&s.meta.resetAt)||0);
+  delete d.srs;delete d.session;return doitValidateEnvelope({format:DOIT_ENVELOPE_FORMAT,dashboard:d,srs:s,session:q||null});
 }
-function r15ConfigStored(){
-  try{const x=r15UnpackCfg(_r15ObservedCheckpoint);return !!(_cfCfg&&!_cfCfg.invalid&&_cfObservedCfg&&x&&x.raw===_cfObservedCfg&&localStorage.getItem(CF_SYNC_CFG_KEY)===_cfObservedCfg&&localStorage.getItem(R15_CFG_KEY)===_r15ObservedCheckpoint);}catch(e){return false;}
+async function jsonbinReadAndMerge(seedResponse){
+  jsonbinAssertLocalReady();const g=r9ReadGuard(),local=r9LocalEnvelope(g);
+  const r=seedResponse||await fetchWithTimeout('https://api.jsonbin.io/v3/b/'+CLOUD.binId+'/latest',{headers:{'X-Master-Key':CLOUD.apiKey}},15000);if(!r.ok)throw await syncHttpError(r,'GET',0);
+  const j=await r.json();if(!j||!Object.prototype.hasOwnProperty.call(j,'record'))throw jsonbinError('JSONBin 响应缺少完整 record；本机未改，也没有上传。','JSONBIN_RECORD');
+  const remote=await syncReadRoot(j.record),incoming=jsonbinRemoteEnvelope(remote);
+  if(!r9SameGuard(g))throw jsonbinError('读取云端期间本机或本页有新修改；本次未覆盖，请稍后同步。','LOCAL_CHANGED',true);
+  const merged=doitMergeEnvelope(local,incoming);
+  if(!doitEquivalent(local,merged)||JSON.stringify(merged.dashboard)!==g.slots[KEY]){const receipt=r9CommitEnvelope(merged,g);if(receipt.reloadError)throw jsonbinError('本机已合并，但记忆卡当前页面尚未确认恢复；没有继续上传。','LOCAL_RELOAD');}
+  _syncLatestRemote=remote;return remote;
 }
-function r15ConfigSummary(){
+async function doitRecoverLocal(){
+  jsonbinEndConfigEdit();if(_r9ImportBusy)return false;_r9ImportBusy=true;
   try{
-    const p=localStorage.getItem(CF_SYNC_CFG_KEY),j=localStorage.getItem(R15_CFG_KEY);
-    if(!p){const x=r15UnpackCfg(j);return x?'[CFG-RECOVERABLE] 本机主连接暂缺，已有核验副本可恢复；不会改用另一连接。':'[CFG-MISSING] 本机尚未读到已保存的连接。请点下方“修复连接并同步”；不需要导出文件。';}
-    if(_r15CfgIssue)return '['+_r15CfgIssue+'] 本机连接尚需核验。请点下方修复；这不是手机与平板之间的备份冲突。';
-    if(r15ConfigStored())return _r15CfgRestores?'[CFG-RESTORED] 同一连接已从本机核验副本恢复，保存检查通过。':'[CFG-SAVED] 本机连接与核验副本一致。不会自动导出文件。';
-    const x=r14ConfigStatus(p);return '['+x.code+'] '+x.message+'；可用下方按钮核验并修复。';
-  }catch(e){return '[CFG-READ] 本机连接设置暂时无法读取；请保留当前页面，不要清除网站数据。';}
+    r9AssertReady(true);if(await r9OtherPageOpen())throw r9Fail('另一个 Doit 页面仍在运行；请先结束其他页面的编辑。','blocked');r9AssertReady(true);
+    const g=r9ReadGuard();let merged=r9LocalEnvelope(g),stored=r9ParseRaw(g.slots[KEY],'本机仪表盘');if(stored)merged=doitMergeEnvelope(merged,{format:DOIT_ENVELOPE_FORMAT,dashboard:r9Dashboard(stored),srs:null,session:null});
+    const receipt=r9CommitEnvelope(merged,g);if(receipt.reloadError)return false;
+    _localStoreBlocked=false;_localConflict=false;_localError='';_r13MemoryFailureOnly=false;_r13MemoryError='';_clearSyncHold();localPaintSave();
+    showToast('本页与本机已合并并回读核验；云端尚需另点同步确认。');return true;
+  }catch(e){localRecordFailure(e);showToast('本机核验未完成：'+e.message,'orange');return false;}finally{_r9ImportBusy=false;}
 }
-function r15StorageEvent(e){
-  if(!cfIsActive()||![null,CF_SYNC_CFG_KEY,R15_CFG_KEY,KEY].includes(e.key))return;
-  try{
-    r15EnsureConfigNow('页面存储变化');
-    if(localStorage.getItem(KEY)===_cfObservedDashboard)return;
-    _cfMultiTabConflict=true;_cfError='[LOCAL-DATA-CHANGED] 本页与本机存档有不同更改；请点“核验并恢复同步”合并。导出备份可选。';
-  }catch(err){_cfHold=true;_cfError=err&&err.message||'[CFG-READ] 连接设置未能读取；请点“修复连接并同步”。';}
-  cfSetDirty(true);cfPaint();
+function doitLocalBoot(){
+  r9StartPageProbe();localPaintSave();doitRenderScope();
+  window.addEventListener('storage',function(e){
+    if(e.key===KEY&&localStorage.getItem(KEY)!==_localObservedDashboard){_localConflict=true;_localError='另一个页面修改了本机仪表盘；请先合并本机记录，未自动覆盖。';localPaintSave();setSyncStatus('pending');}
+    if(e.key===CLOUD_KEY_STORE&&e.newValue!==_jsonbinConfigRaw){cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;_lastSyncErr='本机同步配置已变化；请重新核对并保存，不会自动采用另一连接。';setSyncStatus('pending');}
+  });
 }
 
-const CF_SYNC_CFG_KEY='doit2026_cf_sync_v1';
-const CF_SYNC_DIRTY_KEY='doit2026_cf_pending_v1';
-const CF_SYNC_FORMAT='doit-cloudflare-d1-v1';
-const CF_SYNC_MAX_RAW=16000000,CF_SYNC_MAX_B64=1700000;
-var _cfCfg=cfLoadCfg(),_cfDirty=false,_cfBusy=false,_cfTimer=0,_cfDirtyAt=0,_cfChangeSeq=0;
-var _cfView='configured',_cfError='',_cfHold=false,_cfStoreBlocked=false,_cfMultiTabConflict=false;
-var _cfTested=null,_cfLastPoll=0,_cfFailures=0,_cfLegacyInFlight=0,_cfNeedsRender=false;
-var _cfObservedCfg=null,_cfObservedDashboard=null;
-try{_cfDirty=localStorage.getItem(CF_SYNC_DIRTY_KEY)==='1';_cfObservedCfg=localStorage.getItem(CF_SYNC_CFG_KEY);_cfObservedDashboard=localStorage.getItem(KEY);_r15ObservedCheckpoint=localStorage.getItem(R15_CFG_KEY);}catch(e){}
-if(_cfCfg&&_cfCfg.invalid){_cfHold=true;_cfError='本机 Cloudflare 配置无法读取。已阻止旧云自动连接，请核对地址和密钥后点“修复连接并同步”；导出备份可选。';}
-function cfLoadCfg(){return r15LoadCfg();}
-function cfIsActive(){return !!(_cfCfg&&_cfCfg.enabled===true);}
-function cfConfigId(c){return c?String(c.url||'')+'\n'+String(c.token||''):'';}
-function cfClone(o){return o==null?o:JSON.parse(JSON.stringify(o));}
-function cfError(message,hold){const e=new Error(message);e.cfHold=hold!==false;return e;}
-function cfWriteCfg(cfg){
-  try{
-    if(cfIsActive()&&!_cfCfg.invalid)cfAssertStable();
-    r15RecordConfig(JSON.stringify(cfg),false);
-  }catch(e){_cfStoreBlocked=true;throw e&&e.r15Code?e:r15CfgError('CFG-WRITE','本机连接设置未能保存或回读；没有确认同步。请点“修复连接并同步”，导出备份可选。');}
-}
-function cfSaveCfg(){cfWriteCfg(_cfCfg);}
-function cfAssertStable(){
-  if(!cfIsActive())return;
-  try{r15EnsureConfigNow('保存或同步前');}catch(e){_cfHold=true;_cfError=e.message;cfSetDirty(true);throw e;}
-  if(_cfMultiTabConflict||localStorage.getItem(KEY)!==_cfObservedDashboard){
-    _cfMultiTabConflict=true;_cfError='[LOCAL-DATA-CHANGED] 本页与本机存档有不同更改；请点“核验并恢复同步”合并。导出备份可选，不是连接设置缺失。';cfSetDirty(true);throw cfError(_cfError);
-  }
-}
-function cfSetDirty(value){
-  _cfDirty=!!value;
-  try{
-    if(_cfDirty)localStorage.setItem(CF_SYNC_DIRTY_KEY,'1');else localStorage.removeItem(CF_SYNC_DIRTY_KEY);
-    if((_cfDirty&&localStorage.getItem(CF_SYNC_DIRTY_KEY)!=='1')||(!_cfDirty&&localStorage.getItem(CF_SYNC_DIRTY_KEY)!==null))throw Error('storage');
-    return true;
-  }catch(e){_cfStoreBlocked=true;_cfError='本机同步标记无法保存。请勿关闭网页，先分别导出两份备份并检查存储空间。';return false;}
-}
-function cfPaint(){
-  const active=cfIsActive(),unbound=!active&&r20UnboundCloudPending();
-  let text='⚪ Cloudflare 同步尚未启用',color='#94a3b8';
-  if(unbound){text='⏸️ 本机有待同步内容；原连接缺失，尚未上传';color='#b45309';}
-  if(active){
-    if(_r15CfgVerifying){text='⏳ 正在核验本机连接保存…';color='#2563eb';}
-    else if(!r15ConfigStored()){text='⏸️ 本机连接尚未核验保存，云端同步已暂停';color='#b45309';}
-    else if(_cfStoreBlocked){text='⚠️ 本机保存异常，已停止同步';color='#dc2626';}
-    else if(_cfMultiTabConflict){text='⏸️ 本机数据有不同更改，请核验合并';color='#dc2626';}
-    else if(_cfHold){text='⏸️ Cloudflare 同步已暂停，请查看原因';color='#b45309';}
-    else if(!_netOnline()){text='📴 离线（本机待同步）';color='#b45309';}
-    else if(_cfView==='saving'){text='⏳ 正在上传到 Cloudflare…';color='#d97706';}
-    else if(_cfView==='loading'){text='⏳ 正在读取并校验云端…';color='#2563eb';}
-    else if(_cfDirty){text=_cfCfg.auto?'⏳ 本机待同步':'⏸️ 本机待同步（自动同步已暂停）';color='#b45309';}
-    else if(_cfView==='ok'){text='☁️ Cloudflare 已同步（服务器已确认本机）'+(_cfCfg.auto?'':'；自动同步已暂停');color='#16a34a';}
-    else {text=_cfCfg.auto?'☁️ Cloudflare 已配置（本次尚未确认）':'⏸️ Cloudflare 自动同步已暂停';color='#2563eb';}
-  }
-  const box=document.getElementById('cf-status');if(box){box.textContent=text;box.style.color=color;}
-  const detail=document.getElementById('cf-detail');if(detail){
-    let last='';if(active&&_cfCfg.lastSyncTs){const d=new Date(_cfCfg.lastSyncTs);last='历史服务器回执：'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'；云端版本 '+(_cfCfg.lastRev||0)+'。历史回执不代表本次成功，也不代表另一台已接收新增卡。';}
-    detail.textContent=(_cfError?_cfError+'\n':'')+(unbound?'连接记录缺失不代表改用旧同步服务。本机卡片仍保留且可继续保存；核对原 Cloudflare 地址和密钥后，直接用主同步按钮明确确认并重试。':last);
-  }
-  const recovery=document.getElementById('cf-recovery');if(recovery)recovery.hidden=!(active&&(_cfStoreBlocked||_cfMultiTabConflict));
-  if(typeof r9PaintImport==='function')r9PaintImport();r13PaintActivation();r14PaintReconnect();
-  const b=document.getElementById('cf-auto-button');if(b){b.textContent=active&&_cfCfg.auto?'暂停自动同步':'开启自动同步';b.disabled=!active||!!(_cfCfg&&_cfCfg.invalid);}
-  document.querySelectorAll('#cf-sync-card [data-cf-active]').forEach(el=>{el.disabled=!active;});
-  const old=document.getElementById('legacy-jsonbin-card');if(old)old.querySelectorAll('button,input').forEach(function(el){el.disabled=active||unbound;});
-  if(active||unbound){['sync-status','sync-status-big'].forEach(function(id){const el=document.getElementById(id);if(el){el.textContent=text;el.style.color=color;if(id==='sync-status')el.title='点击立即同步并等待确认';}});const line=document.getElementById('sync-err-line');if(line)line.textContent=_cfError;}
-}
-function cfRenderInputs(){
-  const u=document.getElementById('cf-url'),t=document.getElementById('cf-token');
-  if(u&&!u.dataset.loaded){u.value=(_cfCfg&&_cfCfg.url)||'';u.dataset.loaded='1';}
-  if(t&&!t.dataset.loaded){t.value=(_cfCfg&&_cfCfg.token)||'';t.dataset.loaded='1';}
-  cfPaint();
-}
-function cfInput(){
-  let u;try{u=new URL(document.getElementById('cf-url').value.trim());}catch(e){throw cfError('请填写完整的 HTTPS 同步 Worker 地址。');}
-  if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||(u.pathname!=='/'&&u.pathname!==''))throw cfError('地址应为 HTTPS Worker 根地址，不含路径、参数或账号密码。');
-  if(u.hostname==='api.jsonbin.io'||u.hostname==='open.bigmodel.cn')throw cfError('请填写你自己的同步 Worker 地址，不是 JSONBin 或智谱地址。');
-  const token=document.getElementById('cf-token').value.trim();
-  if(!/^[A-Za-z0-9_-]{32,128}$/.test(token))throw cfError('同步密钥需为 32–128 位字母、数字、下划线或连字符，且与 Worker Secret 一致。');
-  return {url:u.origin,token:token};
-}
-async function cfCopyText(id){
-  const e=document.getElementById(id);if(!e)return;
-  try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('clipboard');await navigator.clipboard.writeText(e.value);showToast('已复制；请粘贴到自己的 Cloudflare 控制台');}
-  catch(err){e.focus();e.select();showToast('请长按已选文字，手动复制','orange');}
-}
-function cfGenerateToken(){
-  if(!globalThis.crypto||typeof crypto.getRandomValues!=='function'){showToast('当前环境不能生成安全密钥，请用 HTTPS 浏览器打开。','orange');return;}
-  if(cfIsActive()&&!confirm('生成新密钥会替换输入框内容，但不会自动修改 Worker 或当前已启用配置。继续吗？'))return;
-  const a=new Uint8Array(32);crypto.getRandomValues(a);document.getElementById('cf-token').value=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
-  _cfTested=null;document.getElementById('cf-test-result').textContent='已在本机生成随机密钥。先将它私下填入新 Worker 的 DOIT_SYNC_TOKEN Secret，再点“立即同步并等待确认”；只读检查可选。';
-}
-function cfSetTest(message){const e=document.getElementById('cf-test-result');if(e)e.textContent=message;}
-async function cfRequest(cfg,path,method,body){
-  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
-  try{
-    const options={method,headers:{Authorization:'Bearer '+cfg.token},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal};
-    if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
-    const response=await fetch(cfg.url+path,options);
-    if(response.status===409)return {conflict:true};
-    if(!response.ok){
-      const n=response.status;
-      if(n===401)throw cfError('HTTP 401：同步密钥与 Worker Secret 不一致。');
-      if(n===403)throw cfError('HTTP 403：请求被拒绝；请检查 Worker 允许的网站来源、账号状态或访问策略。');
-      if(n===413)throw cfError('HTTP 413：同步包过大；未裁剪数据，保留本机并请先导出备份。');
-      if(n===429)throw cfError('HTTP 429：服务暂时限流或额度不足；本机待同步。',false);
-      if(n>=500)throw cfError('HTTP '+n+'：Worker 或 D1 暂时不可用，请检查绑定、初始化和额度。',false);
-      throw cfError('同步服务返回 HTTP '+n+'；本机数据保留。');
-    }
-    const declared=Number(response.headers.get('Content-Length')||0);
-    if(declared>1750000)throw cfError('云端响应超过安全上限；未合并、未上传。');
-    let text;try{text=await response.text();}catch(e){if(e&&e.name==='AbortError')throw e;throw cfError('云端响应读取不完整；未合并、未上传。',false);}
-    if(text.length>1750000)throw cfError('云端响应超过安全上限；未合并、未上传。');
-    try{return JSON.parse(text);}catch(e){throw cfError('云端响应不是完整 JSON；未合并、未上传。');}
-  }catch(e){if(e&&typeof e.cfHold==='boolean')throw e;throw cfError('无法连接同步 Worker：可能是网络、跨域或地址不可达。本地数据未清除。',false);}
-  finally{clearTimeout(timer);}
-}
-function cfPlain(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
-function cfSafeTree(root){
+// Accept already-exported old protection files without retaining their service.
+const DOIT_LEGACY_ENVELOPE_FORMAT='doit-cloudflare-d1-v1';
+function doitClone(o){return o==null?o:JSON.parse(JSON.stringify(o));}
+function localDataError(message){const e=new Error(message);e.retryable=false;return e;}
+function doitPlain(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+function doitSafeTree(root){
   const stack=[root];let n=0;
-  while(stack.length){const x=stack.pop();if(!x||typeof x!=='object')continue;if(++n>1000000)throw cfError('云端内容结构过大；未合并。');
-    if(Object.prototype.hasOwnProperty.call(x,'__proto__'))throw cfError('云端内容含不安全字段；未合并。');
+  while(stack.length){const x=stack.pop();if(!x||typeof x!=='object')continue;if(++n>1000000)throw localDataError('云端内容结构过大；未合并。');
+    if(Object.prototype.hasOwnProperty.call(x,'__proto__'))throw localDataError('云端内容含不安全字段；未合并。');
     Object.keys(x).forEach(k=>{if(x[k]&&typeof x[k]==='object')stack.push(x[k]);});
   }
 }
-function cfValidateEnvelope(x){
-  if(!cfPlain(x)||x.format!==CF_SYNC_FORMAT||!cfPlain(x.dashboard)||!Array.isArray(x.dashboard.logs)||!cfPlain(x.dashboard.checks)||
-     !(x.srs===null||cfPlain(x.srs))||!(x.session===null||cfPlain(x.session)))throw cfError('云端数据格式不完整或不是本同步服务的数据；未合并、未上传。');
+function doitValidateEnvelope(x){
+  if(!doitPlain(x)||![DOIT_ENVELOPE_FORMAT,DOIT_LEGACY_ENVELOPE_FORMAT].includes(x.format)||!doitPlain(x.dashboard)||!Array.isArray(x.dashboard.logs)||!doitPlain(x.dashboard.checks)||
+     !(x.srs===null||doitPlain(x.srs))||!(x.session===null||doitPlain(x.session)))throw localDataError('云端数据格式不完整或不是本同步服务的数据；未合并、未上传。');
   const d=x.dashboard;
-  ['notes','wq','corrections','skips','skipLog','deletedLogs','deletedWqCats','wqCats','noteTypes','subjs'].forEach(k=>{if(d[k]!==undefined&&!Array.isArray(d[k]))throw cfError('仪表盘字段不完整；未合并、未上传。');});
-  ['feedbacks','customTasks','drills','prog','checkTs','tomb','landing','landingTs','landingProg'].forEach(k=>{if(d[k]!==undefined&&!cfPlain(d[k]))throw cfError('仪表盘字段格式异常；未合并、未上传。');});
-  if(x.srs!==null&&(!Array.isArray(x.srs.cards)||x.srs.cards.length>100000||x.srs.cards.some(c=>!cfPlain(c)||typeof c.id!=='string'||!c.id||c.id.length>300)))throw cfError('记忆卡数据不完整；未合并、未上传。');
-  if(x.session!==null&&(!Array.isArray(x.session.queue)||x.session.queue.length>50000||x.session.queue.some(id=>typeof id!=='string')))throw cfError('记忆卡会话不完整；未合并、未上传。');
-  cfSafeTree(x);return x;
+  ['notes','wq','corrections','skips','skipLog','deletedLogs','deletedWqCats','wqCats','noteTypes','subjs'].forEach(k=>{if(d[k]!==undefined&&!Array.isArray(d[k]))throw localDataError('仪表盘字段不完整；未合并、未上传。');});
+  ['feedbacks','customTasks','drills','prog','checkTs','tomb','landing','landingTs','landingProg'].forEach(k=>{if(d[k]!==undefined&&!doitPlain(d[k]))throw localDataError('仪表盘字段格式异常；未合并、未上传。');});
+  if(x.srs!==null&&(!Array.isArray(x.srs.cards)||x.srs.cards.length>100000||x.srs.cards.some(c=>!doitPlain(c)||typeof c.id!=='string'||!c.id||c.id.length>300)))throw localDataError('记忆卡数据不完整；未合并、未上传。');
+  if(x.session!==null&&(!Array.isArray(x.session.queue)||x.session.queue.length>50000||x.session.queue.some(id=>typeof id!=='string')))throw localDataError('记忆卡会话不完整；未合并、未上传。');
+  doitSafeTree(x);return x;
 }
-async function cfInflate(bytes,expected){
-  if(bytes.length<18||bytes[0]!==31||bytes[1]!==139)throw cfError('云端压缩包损坏；未合并、未上传。');
-  const tail=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(bytes.length-4,true);
-  if(tail!==expected||tail>CF_SYNC_MAX_RAW)throw cfError('云端压缩包长度不符；未合并、未上传。');
-  let output;
-  try{
-    if(typeof DecompressionStream==='function'){
-      const reader=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')).getReader();const chunks=[];let total=0;
-      while(true){const r=await reader.read();if(r.done)break;total+=r.value.byteLength;if(total>CF_SYNC_MAX_RAW||total>expected){await reader.cancel();throw Error('too large');}chunks.push(r.value);}
-      output=new Uint8Array(total);let off=0;chunks.forEach(c=>{output.set(c,off);off+=c.length;});
-    }else output=gzc_gunzip(bytes);
-  }catch(e){throw cfError('云端压缩包无法完整解压；未合并、未上传。');}
-  if(output.length!==expected)throw cfError('云端解压长度不符；未合并、未上传。');return output;
-}
-async function cfDecodeRow(row){
-  if(!cfPlain(row)||!Number.isSafeInteger(row.revision)||row.revision<0)throw cfError('云端版本信息无效；未合并、未上传。');
-  if(row.revision===0){if(row.payload!==null||row.sha256!==null||row.rawBytes!==0)throw cfError('空云端返回了不一致的数据；未继续。');return {revision:0,sha256:null,envelope:null};}
-  if(row.encoding!=='gzip-base64'||typeof row.payload!=='string'||row.payload.length<4||row.payload.length>CF_SYNC_MAX_B64||row.payload.length%4||!/^[A-Za-z0-9+/]*={0,2}$/.test(row.payload)||!/^[a-f0-9]{64}$/.test(row.sha256||'')||!Number.isSafeInteger(row.rawBytes)||row.rawBytes<1||row.rawBytes>CF_SYNC_MAX_RAW)throw cfError('云端数据包不完整；未合并、未上传。');
-  let compressed;try{compressed=splitUn64(row.payload);}catch(e){throw cfError('云端数据编码损坏；未合并、未上传。');}
-  const raw=await cfInflate(compressed,row.rawBytes),hash=await splitHash(raw);
-  if(hash!==row.sha256)throw cfError('云端数据校验失败；未合并、未上传。');
-  let object;try{object=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch(e){throw cfError('云端数据正文损坏；未合并、未上传。');}
-  return {revision:row.revision,sha256:row.sha256,envelope:cfValidateEnvelope(object)};
-}
-async function cfRead(cfg,path){return cfDecodeRow(await cfRequest(cfg,path||'/v1/sync','GET'));}
-async function cfPack(envelope){
-  cfValidateEnvelope(envelope);const raw=new TextEncoder().encode(JSON.stringify(envelope));
-  if(raw.length>CF_SYNC_MAX_RAW)throw cfError('本机数据超过 16 MB 原始大小保护上限；没有裁剪，也没有上传。请先导出备份。');
-  const hash=await splitHash(raw);let zipped;
-  try{
-    if(typeof CompressionStream==='function')zipped=new Uint8Array(await new Response(new Response(raw).body.pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
-    else if(typeof fflate!=='undefined'&&typeof fflate.gzipSync==='function')zipped=fflate.gzipSync(raw,{level:6,mtime:0});
-    else zipped=gzc_gzip(raw);
-  }catch(e){throw cfError('本机压缩失败；没有上传，原数据保留。');}
-  const payload=splitB64(zipped);if(payload.length>CF_SYNC_MAX_B64)throw cfError('压缩后同步包超过安全上限；没有裁剪，也没有上传。请先导出备份。');
-  const packed={payload:payload,sha256:hash,rawBytes:raw.length,encoding:'gzip-base64'};
-  // Round-trip and hash before any write; the decoded snapshot must be complete.
-  await cfDecodeRow(Object.assign({revision:1},packed));return packed;
-}
-function cfParseOptional(raw,label){if(!raw)return null;try{const v=JSON.parse(r13DecodeLocal(raw));if(!cfPlain(v))throw Error('invalid');return v;}catch(e){throw cfError(label+'本机存档无法读取；已暂停，请先导出备份，不要清除网站数据。');}}
-function cfCapture(){
-  if(cfIsActive())cfAssertStable();
-  const api=typeof memoryApi==='function'?memoryApi():null;if(api&&typeof api.hasUnsaved==='function'&&api.hasUnsaved())throw cfError('记忆卡还有未保存内容；请点核验并恢复同步；保护备份可选。');
-  const d=stripImgs(D),sraw=localStorage.getItem(SRS_LS_KEY),qraw=localStorage.getItem('scsyd_session_v1');
-  let s=cfParseOptional(sraw,'记忆卡'),q=cfParseOptional(qraw,'记忆卡会话');
-  if(!s&&d.srs&&Array.isArray(d.srs.cards)&&d.srs.cards.length)throw cfError('仪表盘中存在旧记忆卡副本，但本机记忆卡主档缺失；已停止。请先导出仪表盘和记忆卡备份并核对。');
-  if(s&&!Array.isArray(s.cards))throw cfError('记忆卡本机存档不完整；已暂停，请先下载记忆卡备份。');
-  if(q&&(!Array.isArray(q.queue)||q.queue.some(x=>typeof x!=='string')))throw cfError('本机会话格式异常；已暂停，请先下载备份。');
-  const reset=(s&&s.meta&&s.meta.resetAt)||0;q=chooseStudySession(s&&s.session,q,reset);
-  if(s){s=cfClone(s);if(q)s.session=q;}
-  const envelope=cfValidateEnvelope({format:CF_SYNC_FORMAT,dashboard:d,srs:s,session:q||null});
-  return {envelope,guard:{dashboard:JSON.stringify(D),storedDashboard:localStorage.getItem(KEY),srs:sraw,session:qraw},seq:_cfChangeSeq};
-}
-function cfSameGuard(g){return !_cfMultiTabConflict&&localStorage.getItem(CF_SYNC_CFG_KEY)===_cfObservedCfg&&localStorage.getItem(R15_CFG_KEY)===_r15ObservedCheckpoint&&g.dashboard===JSON.stringify(D)&&g.storedDashboard===localStorage.getItem(KEY)&&r17SameSrsRaw(g.srs,localStorage.getItem(SRS_LS_KEY))&&g.session===localStorage.getItem('scsyd_session_v1');}
-function cfHasProgress(e){
-  const d=e.dashboard,s=e.srs;
-  if(e.session||(s&&((Array.isArray(s.cards)&&s.cards.length)||Object.keys(s.log||{}).length||s.session)))return true;
-  if(['logs','notes','wq','corrections','skips','skipLog'].some(k=>Array.isArray(d[k])&&d[k].length))return true;
-  if(['checks','feedbacks','drills','landing','landingProg','customTasks'].some(k=>cfPlain(d[k])&&Object.keys(d[k]).length))return true;
-  if(cfPlain(d.prog)&&Object.values(d.prog).some(v=>Number(v)>0))return true;
-  const r=d.rollingFocus20261106;
-  if(cfPlain(r)){
-    if(['topics','lessonNotes','topicNotes'].some(k=>cfPlain(r[k])&&Object.keys(r[k]).length))return true;
-    if(cfPlain(r.lessons)&&Object.keys(r.lessons).some(k=>k!=='1'||Number((r.lessons[k]||{}).ts)>0||(r.lessons[k]||{}).done!==true))return true;
-  }
-  return false;
-}
-function cfComparableSrs(s){
-  if(!s)return null;const v=cfClone(s);if(v.meta){delete v.meta.savedAt;delete v.meta.rev;delete v.meta.progMerged;['deletedDeck','deletedIds'].forEach(k=>{if(Array.isArray(v.meta[k]))v.meta[k].sort();});}
+function doitComparableSrs(s){
+  if(!s)return null;const v=doitClone(s);if(v.meta){delete v.meta.savedAt;delete v.meta.rev;delete v.meta.progMerged;['deletedDeck','deletedIds'].forEach(k=>{if(Array.isArray(v.meta[k]))v.meta[k].sort();});}
   if(v.session){delete v.session.updatedAt;delete v.session.rev;}
   if(Array.isArray(v.cards))v.cards.sort((a,b)=>String(a.id).localeCompare(String(b.id)));return v;
 }
-function cfComparable(e){
-  const x=cfClone(e),d=x.dashboard;x.srs=cfComparableSrs(x.srs);if(d.srs&&Array.isArray(d.srs.cards))d.srs=cfComparableSrs(d.srs);
+function doitComparable(e){
+  const x=doitClone(e),d=x.dashboard;x.srs=doitComparableSrs(x.srs);if(d.srs&&Array.isArray(d.srs.cards))d.srs=doitComparableSrs(d.srs);
   // Wrong-question pictures never travel: a local image, a cloud placeholder and
   // another device's null represent the same syncable text, not a new revision.
   if(Array.isArray(d.wq))d.wq.forEach(q=>{if(q&&typeof q==='object')delete q.imgData;});
@@ -8899,8 +7930,8 @@ function cfComparable(e){
   ['notes','wq','corrections','logs','subjs'].forEach(k=>{if(Array.isArray(d[k]))d[k].sort((a,b)=>splitCanon(a).localeCompare(splitCanon(b)));});
   return splitCanon(x);
 }
-function cfEquivalent(a,b){return cfComparable(a)===cfComparable(b);}
-function cfMergeFeedback(local,remote,out){
+function doitEquivalent(a,b){return doitComparable(a)===doitComparable(b);}
+function doitMergeFeedback(local,remote,out){
   const a=local.feedbacks||{},b=remote.feedbacks||{};out.feedbacks=Object.assign({},b,a);
   Object.keys(a).forEach(k=>{
     if(!Object.prototype.hasOwnProperty.call(b,k)||splitCanon(a[k])===splitCanon(b[k]))return;
@@ -8909,201 +7940,44 @@ function cfMergeFeedback(local,remote,out){
     if(!Object.prototype.hasOwnProperty.call(out.feedbacks,id))out.feedbacks[id]=lose;
   });
 }
-function cfMergeSrs(a,b){
+function doitMergeSrs(a,b){
   const v=mergeSrs(a,b);if(!v||!a||!b)return v;
-  const out=cfClone(v);out.meta=out.meta||{};
+  const out=doitClone(v);out.meta=out.meta||{};
   // Existing mergeSrs handles study fields and the explicitly versioned maps.
   // Keep extra one-sided metadata too, including independent audit originals,
   // rather than discarding a key merely because the other device saved later.
   [a.meta||{},b.meta||{}].forEach(meta=>Object.keys(meta).forEach(k=>{
-    if(!Object.prototype.hasOwnProperty.call(out.meta,k))out.meta[k]=cfClone(meta[k]);
-    else if(/(?:Originals|Archive)$/.test(k)&&cfPlain(meta[k])&&cfPlain(out.meta[k]))out.meta[k]=Object.assign({},meta[k],out.meta[k]);
+    if(!Object.prototype.hasOwnProperty.call(out.meta,k))out.meta[k]=doitClone(meta[k]);
+    else if(/(?:Originals|Archive)$/.test(k)&&doitPlain(meta[k])&&doitPlain(out.meta[k]))out.meta[k]=Object.assign({},meta[k],out.meta[k]);
   }));
-  [a,b].forEach(src=>Object.keys(src).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=cfClone(src[k]);}));
+  [a,b].forEach(src=>Object.keys(src).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=doitClone(src[k]);}));
   return out;
 }
-function cfMergeEnvelope(local,remote){
+function doitMergeEnvelope(local,remote){
   const a=local.dashboard,b=remote.dashboard,m=mergeData(a,b);
   // Preserve local-only top-level fields that the older mergeData does not know.
   Object.keys(a).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(m,k))Object.defineProperty(m,k,{value:a[k],writable:true,enumerable:true,configurable:true});});
   if(Array.isArray(a.subjs)||Array.isArray(b.subjs)){
     const map=new Map();[...(b.subjs||[]),...(a.subjs||[])].forEach(x=>{if(x&&x.v&&!map.has(x.v))map.set(x.v,x);});m.subjs=[...map.values()];
   }
-  if(a.srs&&b.srs&&Array.isArray(a.srs.cards)&&Array.isArray(b.srs.cards))m.srs=cfMergeSrs(a.srs,b.srs);
+  if(a.srs&&b.srs&&Array.isArray(a.srs.cards)&&Array.isArray(b.srs.cards))m.srs=doitMergeSrs(a.srs,b.srs);
   const dead=new Set([...(((a.tomb||{}).corrections)||[]),...(((b.tomb||{}).corrections)||[])]);
-  m.corrections=syncMergeEditableItems(b.corrections,a.corrections,dead,'correction');cfMergeFeedback(a,b,m);
-  let s=cfMergeSrs(local.srs,remote.srs),reset=Math.max((local.srs&&local.srs.meta&&local.srs.meta.resetAt)||0,(remote.srs&&remote.srs.meta&&remote.srs.meta.resetAt)||0);
+  m.corrections=syncMergeEditableItems(b.corrections,a.corrections,dead,'correction');doitMergeFeedback(a,b,m);
+  let s=doitMergeSrs(local.srs,remote.srs),reset=Math.max((local.srs&&local.srs.meta&&local.srs.meta.resetAt)||0,(remote.srs&&remote.srs.meta&&remote.srs.meta.resetAt)||0);
   const q=chooseStudySession(local.session,remote.session,reset);
-  if(s&&q){s=cfClone(s);s.session=chooseStudySession(s.session,q,reset);}
-  return cfValidateEnvelope({format:CF_SYNC_FORMAT,dashboard:m,srs:s||null,session:q||null});
+  if(s&&q){s=doitClone(s);s.session=chooseStudySession(s.session,q,reset);}
+  return doitValidateEnvelope({format:DOIT_ENVELOPE_FORMAT,dashboard:m,srs:s||null,session:q||null});
 }
-function cfEditorActive(){
+function doitEditorActive(){
   function editing(doc){try{const e=doc&&doc.activeElement;if(!e)return false;const tag=String(e.tagName||'').toLowerCase();return !!(e.isContentEditable||tag==='textarea'||tag==='select'||(tag==='input'&&!['button','submit','reset','checkbox','radio','file'].includes(String(e.type).toLowerCase())));}catch(err){return true;}}
   if(editing(document))return true;try{const fr=document.getElementById('memory-frame');return !!(fr&&fr.contentDocument&&editing(fr.contentDocument));}catch(e){return true;}
 }
-function cfMemoryVisible(){const v=document.getElementById('memory-view');return !!(v&&v.style.display!=='none');}
-function cfApply(merged,previous,guard){
-  cfAssertStable();if(guard&&!cfSameGuard(guard))throw cfError('本机内容在合并期间发生变化；本次暂缓，保留原内容。',false);
-  const srsChanged=splitCanon(cfComparableSrs(merged.srs))!==splitCanon(cfComparableSrs(previous.srs));
-  const sessionChanged=splitCanon(merged.session)!==splitCanon(previous.session);
-  if(cfEditorActive())throw cfError('正在输入；为保护未提交内容，云端合并已暂缓。结束编辑后再点立即同步。',false);
-  if((srsChanged||sessionChanged)&&cfMemoryVisible())throw cfError('云端记忆卡有新变化；为保护当前学习画面，请先返回仪表盘，再点立即同步。',false);
-  const api=typeof memoryApi==='function'?memoryApi():null;
-  if((srsChanged||sessionChanged)&&api&&api.ready&&typeof api.reload!=='function')throw cfError('记忆卡页面需要重新打开才能安全合并；先导出备份，再刷新页面。');
-  const d=cfClone(merged.dashboard),photos=new Map();(D.wq||[]).forEach(q=>{if(q&&q.id&&q.imgData&&q.imgData!=='[img]')photos.set(q.id,q.imgData);});
-  if(Array.isArray(d.wq))d.wq=d.wq.map(q=>Object.assign({},q,{imgData:photos.get(q.id)||(q.imgData==='[img]'?null:q.imgData)||null}));
-  let s=merged.srs?cfClone(merged.srs):null;
-  if(s&&srsChanged){s.meta=s.meta||{};s.meta.savedAt=Math.max(Date.now(),Number(s.meta.savedAt)||0)+1;}
-  const writes=[];if(srsChanged&&s)writes.push([SRS_LS_KEY,JSON.stringify(s)],[SRS_LS_KEY+'_backup',JSON.stringify(s)]);if(sessionChanged&&merged.session)writes.push(['scsyd_session_v1',JSON.stringify(merged.session)],['scsyd_session_v1_backup',JSON.stringify(merged.session)]);writes.push([KEY,JSON.stringify(d)]);
-  cfAssertStable();if(guard&&!cfSameGuard(guard))throw cfError('本机内容在合并期间发生变化；本次暂缓，保留原内容。',false);
-  const localGuard=r9ReadGuard();r9WriteChecked(writes,localGuard);
-  _cfObservedDashboard=localStorage.getItem(KEY);
-  Object.keys(d).forEach(k=>Object.defineProperty(D,k,{value:d[k],writable:true,enumerable:true,configurable:true}));syncSnapshot();
-  if((srsChanged||sessionChanged)&&api&&api.ready){try{api.reload();}catch(e){_cfStoreBlocked=true;throw cfError('记忆卡更新未能确认；已停止上传，请先下载备份。');}}
-  renderSrsStatus();_cfNeedsRender=true;cfRenderData();
-}
-function cfRenderData(){
-  if(!_cfNeedsRender||cfEditorActive()||cfMemoryVisible())return;
-  _cfNeedsRender=false;try{renderSchedule();renderTLog();updateDayProgress(ds(curDate));safeRun(window.renderLanding);if(document.getElementById('sec-stat')?.classList.contains('on')){renderStats();renderPie();renderBar();renderProgBars();renderHeatmap();renderAllLogs();}}catch(e){}
-}
-function cfQueue(delay){
-  if(!cfIsActive()||!_cfCfg.auto||_cfHold||_cfStoreBlocked||_cfMultiTabConflict||_pageLeaving)return;
-  const now=Date.now();if(!_cfDirtyAt)_cfDirtyAt=now;clearTimeout(_cfTimer);
-  const wait=delay===undefined?Math.min(45000,Math.max(0,_cfDirtyAt+180000-now)):delay;
-  _cfTimer=setTimeout(()=>{_cfTimer=0;_cfDirtyAt=0;cfSync(false);},wait);
-}
-function cfMarkDirty(){
-  if(!cfIsActive())return false;_cfChangeSeq++;const saved=cfSetDirty(true);_cfView='pending';cfPaint();if(saved)cfQueue();return saved;
-}
-function cfMarkStorageFailure(){if(!cfIsActive())return;_cfStoreBlocked=true;cfSetDirty(true);_cfError='本机写入未确认。请勿关闭页面，先分别导出仪表盘和记忆卡备份。';cfPaint();}
-function cfRetryLater(){if(!cfIsActive()||!_cfCfg.auto||_cfHold||_cfStoreBlocked||_cfMultiTabConflict)return;_cfFailures=Math.min(5,_cfFailures+1);cfQueue(Math.min(900000,60000*Math.pow(2,_cfFailures-1)));}
-async function cfSync(manual){
-  if(!cfIsActive()){if(manual)showToast('请先只读测试并启用 Cloudflare 同步','orange');return false;}
-  if(_cfCfg.invalid){_cfHold=true;_cfError='本机连接配置无法读取；请核对上方地址和密钥后点“修复连接并同步”。导出备份可选。';cfPaint();return false;}
-  if(_cfBusy){if(manual)showToast('同步正在进行，请等待确认','orange');return false;}
-  try{r15EnsureConfigNow('同步前');}catch(e){_cfHold=true;_cfError=e.message;cfPaint();if(manual)showToast(_cfError,'orange');return false;}
-  if(_cfMultiTabConflict||_cfStoreBlocked){cfPaint();if(manual)showToast('请点“核验并恢复同步”处理本机数据；导出备份可选','orange');return false;}
-  if(DOIT_ID_BLOCKED||_doitScopeError){_cfHold=true;_cfError='本机编号或独立存储需要核对；已暂停，请先下载备份。';cfPaint();return false;}
-  if(_pageLeaving)return false;
-  if(manual){_cfHold=false;_cfError='';clearTimeout(_cfTimer);_cfTimer=0;}
-  else if(!_cfCfg.auto||_cfHold)return false;
-  if(!_netOnline()){cfSetDirty(true);_cfView='pending';_cfError='当前离线；本机数据保留，联网后可重试。';cfPaint();cfRetryLater();return false;}
-  const cfg={url:_cfCfg.url,token:_cfCfg.token},id=cfConfigId(cfg);_cfBusy=true;_cfView='loading';cfPaint();let success=false;
-  try{
-    for(let attempt=0;attempt<4;attempt++){
-      const remote=await cfRead(cfg);
-      if(!cfIsActive()||cfConfigId(_cfCfg)!==id||_pageLeaving)return false;
-      const last=Number(_cfCfg.lastRev)||0;
-      if(remote.revision<last||(remote.revision===last&&last>0&&_cfCfg.lastSha&&remote.sha256!==_cfCfg.lastSha))throw cfError('云端版本回退或内容不一致；已停止。请检查是否连接错了数据库，先保留两台备份。');
-      if(remote.revision===0&&(!(_cfCfg.allowCreate===true)||last>0))throw cfError('云端突然为空或尚未由最新设备建立；已停止，未上传。请检查 Worker/D1，不要清除本机。');
-      let captured=cfCapture();
-      if(remote.revision===0&&!cfHasProgress(captured.envelope))throw cfError('本机未发现可同步的进度；为避免用空白设备建立云端，已停止。请确认原网址和最新设备，并先备份。');
-      if(remote.envelope){
-        // Rebase only if this is a new remote revision. An unchanged revision can
-        // receive fresh local edits even while the card frame is being used.
-        if(remote.revision!==last||remote.sha256!==_cfCfg.lastSha){
-          const merged=cfMergeEnvelope(captured.envelope,remote.envelope);
-          if(!cfEquivalent(captured.envelope,merged)){cfApply(merged,captured.envelope,captured.guard);captured=cfCapture();}
-        }
-        if(cfEquivalent(captured.envelope,remote.envelope)){
-          _cfCfg.lastRev=remote.revision;_cfCfg.lastSha=remote.sha256;_cfCfg.lastSyncTs=Date.now();_cfCfg.allowCreate=false;cfSaveCfg();await r15VerifyConfigStable('同步回执保存后');
-          if(!cfSameGuard(captured.guard)){cfSetDirty(true);_cfView='pending';_cfError='云端已确认上一份；核验期间有新修改，仍待同步。';return false;}
-          if(!cfSetDirty(false))throw cfError('本机同步状态未能保存；请先导出备份。');
-          _cfView='ok';_cfError='';_cfFailures=0;success=true;r9ImportConfirmed(captured,remote.revision);if(manual)showToast('☁️ 进度和文字已确认；错题图片仅保存在本机');return true;
-        }
-      }
-      const packet=await cfPack(captured.envelope);
-      if(!cfIsActive()||cfConfigId(_cfCfg)!==id||_pageLeaving)return false;
-      cfAssertStable();
-      if(!cfSameGuard(captured.guard)){cfSetDirty(true);_cfError='打包期间有新修改；已保留并将再次同步。';cfQueue(2500);return false;}
-      _cfView='saving';cfPaint();
-      const ack=await cfRequest(cfg,'/v1/sync','PUT',Object.assign({expectedRevision:remote.revision},packet));
-      if(ack.conflict){_cfView='loading';cfPaint();continue;}
-      if(!cfPlain(ack)||ack.revision!==remote.revision+1||ack.sha256!==packet.sha256||ack.rawBytes!==packet.rawBytes)throw cfError('上传确认信息不完整；本机保留待同步，请重试核对。',false);
-      cfAssertStable();
-      _cfCfg.lastRev=ack.revision;_cfCfg.lastSha=packet.sha256;_cfCfg.lastSyncTs=Date.now();_cfCfg.allowCreate=false;cfSaveCfg();await r15VerifyConfigStable('同步回执保存后');
-      if(cfSameGuard(captured.guard)){
-        if(!cfSetDirty(false))throw cfError('本机同步状态未能保存；请先导出备份。');
-        _cfView='ok';_cfError='';_cfFailures=0;success=true;r9ImportConfirmed(captured,ack.revision);if(manual)showToast('☁️ 服务器已确认本次同步');return true;
-      }
-      cfSetDirty(true);_cfView='pending';_cfError='服务器已确认上一批；期间有新修改，仍待同步。';r9ImportConfirmed(captured,ack.revision);cfQueue(2500);if(manual)showToast('上一批已确认；新修改仍待同步','orange');return false;
-    }
-    throw cfError('两台设备同时修改，已重新读取多次仍有冲突；本机保留，请稍后重试。',false);
-  }catch(e){
-    if(e&&e.code==='DOIT_ID_REVIEW'){holdSrsIdentityCloud(e);_cfHold=true;_cfError='记忆卡编号需要核对；已停止并保留本机。';}
-    else{_cfError=(e&&e.message)||'同步未完成，本机数据保留。';_cfHold=!!(e&&e.cfHold);}
-    cfSetDirty(true);_cfView='pending';if(!_cfHold)cfRetryLater();if(manual)showToast('⚠️ '+_cfError,'orange');return false;
-  }finally{_cfBusy=false;cfPaint();if(!success&&_cfDirty&&!_cfHold&&!_cfStoreBlocked&&!_cfMultiTabConflict&&_cfCfg&&_cfCfg.auto&&!_cfTimer)cfRetryLater();}
-}
-async function cfManualSync(){
-  // Submitting these connection fields ends their edit even on touch browsers
-  // whose buttons do not take focus. Do not dismiss any other editor.
-  const e=document.activeElement;if(e&&(e.id==='cf-url'||e.id==='cf-token'))e.blur();
-  if(!cfIsActive())return r15ReconnectAndSync('manual');
-  try{r15EnsureConfigNow('手动同步前');}catch(error){
-    _cfHold=true;_cfError=error.message;cfSetDirty(true);
-    // Restore only through the SAME explicit-confirmation, fresh-read, merge,
-    // checked-write and normal server-ACK operation; never from a missing slot alone.
-    if(r20KnownMissingConnection(error))return r15ReconnectAndSync('manual');
-    cfPaint();return false;
-  }
-  return cfSync(true);
-}
-async function cfPoll(foreground){
-  if(!cfIsActive()||!_cfCfg.auto||document.hidden||_pageLeaving||_cfBusy||_cfHold)return false;
-  const now=Date.now(),wait=foreground?60000:600000;if(_cfLastPoll&&now-_cfLastPoll<wait)return false;_cfLastPoll=now;return cfSync(false);
-}
-async function cfTestConnection(){
-  if(_cfBusy){cfSetTest('同步正在进行，请等待完成后再测试。');return false;}
-  let cfg;try{cfg=cfInput();}catch(e){_cfTested=null;cfSetTest(e.message);return false;}
-  _cfBusy=true;cfSetTest('正在只读检查 Worker 和 D1，不会合并或上传……');
-  try{const r=await cfRead(cfg);_cfTested={url:cfg.url,token:cfg.token,revision:r.revision,sha256:r.sha256};
-    cfSetTest(r.revision===0?'✅ 只读成功：新云端目前为空。只应在有最新进度的设备首次启用；另一台应等待第一台成功。':'✅ 只读成功：云端版本 '+r.revision+'，数据包完整校验通过。'+(cfIsActive()?'这只是连接测试，请查看本机保存状态后同步。':'尚未启用；需要同步时直接点“立即同步并等待确认”，会在按钮内部重新核验。'));return true;
-  }catch(e){_cfTested=null;cfSetTest('❌ 只读测试未通过：'+((e&&e.message)||'网络或配置错误')+'\n没有合并或上传，也没有修改旧 JSONBin。');return false;}
-  finally{_cfBusy=false;cfPaint();}
-}
-async function cfActivate(){
-  // Compatibility entry: connection verification belongs to the same action,
-  // never to an ephemeral earlier readonly-test result.
-  return cfManualSync();
-}
-function cfToggleAuto(){
-  if(!cfIsActive()||_cfCfg.invalid)return;const next=Object.assign({},_cfCfg,{auto:!_cfCfg.auto});
-  try{cfAssertStable();cfWriteCfg(next);_cfCfg=next;}catch(e){if(!_cfMultiTabConflict){_cfError='本机无法保存自动同步开关；请先备份。';_cfStoreBlocked=true;}cfPaint();return;}
-  if(!_cfCfg.auto){clearTimeout(_cfTimer);_cfTimer=0;_cfError='自动同步已暂停；仍可手动同步。';}else{_cfError='';if(_cfDirty)cfQueue(1000);else cfPoll(true);}
-  cfPaint();
-}
-function cfReturnToJsonBin(){
-  if(!cfIsActive())return;if(_cfBusy){showToast('同步正在进行，请等结束再切换','orange');return;}
-  if(!confirm('切回旧 JSONBin？\n\nCloudflare 与 JSONBin 不会自动互相迁移；旧 JSONBin 可能仍额度耗尽。其原自动同步开关如已开启，切回后可能再次请求旧服务。请先分别备份两台设备。确定切换？'))return;
-  try{cfAssertStable();const next=Object.assign({},_cfCfg,{enabled:false,auto:false});delete next.invalid;cfWriteCfg(next);_cfCfg=next;clearTimeout(_cfTimer);_cfTimer=0;_cfView='configured';_cfError='';cfPaint();renderCloudCfg();showToast('已切回原 JSONBin 配置；原云端未改');}catch(e){showToast('切换未能保存，请先备份','orange');}
-}
-async function cfDownloadPrevious(kind){
-  if(!cfIsActive()||_cfBusy){showToast('请先启用同步，并等待当前同步结束','orange');return false;}
-  _cfBusy=true;
-  try{
-    const r=await cfRead(_cfCfg,'/v1/backup');if(!r.envelope){showToast('云端尚无上一版备份','orange');return false;}
-    if(kind==='dashboard'){downloadText(JSON.stringify(r.envelope.dashboard,null,2),'Doit-云端上一版-仪表盘-v'+r.revision+'.json');}
-    else if(kind==='srs'){
-      if(!r.envelope.srs){showToast('上一版没有记忆卡进度','orange');return false;}
-      const s=cfClone(r.envelope.srs);if(r.envelope.session)s.session=r.envelope.session;s.app='scsyd-memory-card';s.version=3;s.exported=ds(new Date());
-      downloadText(JSON.stringify(s,null,2),'Doit-云端上一版-记忆卡-v'+r.revision+'.json');
-    }
-    showToast('已下载云端上一版；恢复前请先备份本机');return true;
-  }catch(e){showToast('无法读取上一版：'+((e&&e.message)||'网络错误'),'orange');return false;}finally{_cfBusy=false;cfPaint();}
-}
-function cfBoot(){
-  r9StartPageProbe();r15BootConfig();cfRenderInputs();if(r20UnboundCloudPending())safeRun(renderSrsStatus);if(cfIsActive()){cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;clearTimeout(_splitAutoTimer);_splitAutoTimer=0;cfPaint();if(_cfCfg.auto)setTimeout(()=>cfSync(false),1800);}
-  window.addEventListener('online',()=>{if(cfIsActive()&&_cfCfg.auto){if(_cfDirty)cfQueue(1000);else cfPoll(true);}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfIsActive()&&_cfCfg.auto){if(_cfDirty)cfQueue(1500);else cfPoll(true);}});
-  document.addEventListener('focusout',()=>setTimeout(()=>{if(cfIsActive()){cfRenderData();if(_cfDirty&&!_cfHold&&_cfCfg.auto&&!_cfTimer)cfQueue(3000);}},100));
-  window.addEventListener('storage',r15StorageEvent);
-}
+function doitMemoryVisible(){const v=document.getElementById('memory-view');return !!(v&&v.style.display!=='none');}
 
 
 try{adminRefreshBeforeBoot();}catch(e){holdSrsIdentityCloud(e);}
 init();
-cfBoot();
+doitLocalBoot();
 try{ if(window.renderLanding) window.renderLanding(); }catch(e){}
 </script><script>
 (function(){
@@ -11428,7 +10302,7 @@ function showDashboard(){
   checkpointMemoryView();
   document.getElementById('memory-view').style.display='none';
   rememberMemoryView('dashboard');
-  if(cfIsActive()){cfRenderData();if(_cfDirty&&!_cfHold)cfQueue(1200);}
+  renderSrsStatus();localPaintSave();if(_pendingSave&&CLOUD.autoSync)queueCloudSave();
 }
 function resumeMemoryView(){
   if(wantsMemoryView())showMemoryCard();
@@ -11455,15 +10329,14 @@ window.addEventListener('message',function(e){
   if(d.type==='SRS_BOOT_ERROR'){const api=memoryApi();if(api&&api.failed)memoryFrameFailed(api.message);return;}
   if(d.type==='SRS_REQUEST_CLOUD'){doitPollVisible(true);return;}
   if(d.type==='SRS_SAVED'){
-    if(!cfIsActive()){_pendingSave=true;_markSyncPending(true);}
-    renderSrsStatus();if(cfIsActive()){cfMarkDirty();return;}if(CLOUD.apiKey&&CLOUD.binId)setSyncStatus(_netOnline()?'pending':'offline');else setSyncStatus('none');if(CLOUD.autoSync)queueCloudSave();return;
+    _pendingSave=true;_markSyncPending(true);renderSrsStatus();localPaintSave();if(CLOUD.apiKey&&CLOUD.binId)setSyncStatus(_netOnline()?'pending':'offline');else setSyncStatus('none');if(CLOUD.autoSync)queueCloudSave();return;
   }
-  if(d.type==='SRS_SAVE_ERR'){if(cfIsActive())r13RecordMemoryFailure(d.message);showToast('记忆卡主档尚未保存；请核验并恢复同步，导出备份可选','orange');return;}
+  if(d.type==='SRS_SAVE_ERR'){r13RecordMemoryFailure(d.message);showToast('记忆卡尚未核验保存；请保留当前页面，不要清除网站数据。','orange');return;}
 });
 window.addEventListener('storage',function(e){
-  if(e.key==='scsyd_gk_srs_v1'){if(cfIsActive()){renderSrsStatus();cfMarkDirty();return;}_pendingSave=true;_markSyncPending(true);renderSrsStatus();if(CLOUD.apiKey&&CLOUD.binId)setSyncStatus(_netOnline()?'pending':'offline');else setSyncStatus('none');if(CLOUD.autoSync)queueCloudSave();}
+  if(e.key==='scsyd_gk_srs_v1'){_pendingSave=true;_markSyncPending(true);renderSrsStatus();if(CLOUD.apiKey&&CLOUD.binId)setSyncStatus(_netOnline()?'pending':'offline');else setSyncStatus('none');if(CLOUD.autoSync)queueCloudSave();}
 });
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5ed9428de396cd4',t:'MTc5NTQwOTY5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5ed9428de396cd4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f5badf2be9c65e',t:'MTc5NTQ5NTE2Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f5badf2be9c65e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
