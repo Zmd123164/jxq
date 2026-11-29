@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doit · 同连接回执核验修复 | 2026-11-17 r25</title>
+<title>Doit · 已保存配置独立回填 | 2026-11-17 r26</title>
 <style>
 :root{
   --bg:#f0f6ff;--surface:#fff;--s2:#f7faff;--border:#d0e2ff;
@@ -232,7 +232,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
 .train11-baseline,.train11-rhythm,.train11-evidence{margin:12px 0;padding:12px;border:1px solid #bfd5f5;border-radius:10px;background:#f7faff;color:#193d6a;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.train11-baseline b,.train11-baseline span,.train11-baseline small,.train11-rhythm b,.train11-rhythm>span{display:block}.train11-baseline small,.train11-line{font-size:11px;color:#64748b}.train11-rhythm>span+span{margin-top:5px}.train11-evidence{background:#fff;scroll-margin-top:170px}.train11-evidence h3{font-size:14px;margin:0 0 7px}.train11-score-state{display:grid;grid-template-columns:35px minmax(0,1fr);gap:6px;margin:9px 0;padding:9px 0;border-top:1px solid #e2e8f0}.train11-score-state span{min-width:0}.train11-score-state small{display:block;color:#64748b;font-size:10px}.train11-score-state strong{grid-column:2;font-size:11px;color:#1d4ed8}.train11-status{padding:8px;background:#eff6ff;border-radius:7px;font-size:11px}.train11-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.train11-form-grid label{display:flex;flex-direction:column;min-width:0;font-size:11px;color:#475569}.train11-form-grid input,.train11-form-grid select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px 6px;border:1px solid #bfd1eb;border-radius:6px;background:white;color:#1e3a5f;font:inherit;font-size:13px}.train11-wide{grid-column:1/-1}.train11-form-actions{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.train11-form-actions button,.train11-score-shortcut{padding:8px 10px;border:1px solid #93b4ef;border-radius:7px;color:#1d4ed8;background:#eff6ff;font-size:12px}.train11-form-actions button[type=submit]{background:#2563eb;color:#fff}.train11-score-shortcut{margin:7px 0 2px;font-size:11px}#train11-score-message{font-size:11px;white-space:pre-wrap}@media(max-width:420px){.train11-baseline,.train11-rhythm,.train11-evidence{padding:10px}.train11-form-grid{gap:7px}.train11-score-state{grid-template-columns:29px minmax(0,1fr)}}
 
 </style>
-<meta name="doit-release" content="2026-11-17-execution-r25-jsonbin-receipt">
+<meta name="doit-release" content="2026-11-17-execution-r26-isolated-config-view">
 </head>
 <body>
 
@@ -269,7 +269,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
     <button class="tb" onclick="showMemoryCard()" style="display:inline-flex;align-items:center">🧠 记忆卡</button>
   </div>
   <div style="font-size:10px;margin-top:4px;opacity:.8;cursor:pointer;display:inline-block" id="sync-status" onclick="manualSync()" title="点击立即同步合并">⚪ 未配置</div>
-  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r25 · 民法普通卡片 · 同连接回执核验 · 仅 JSONBin 同步</div>
+  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r26 · 民法普通卡片 · 配置独立回填 · 仅 JSONBin 同步</div>
 </div>
 
 <div class="main">
@@ -629,6 +629,14 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
       <small style="display:block;font-size:11px;line-height:1.8;color:var(--t3);margin-top:10px">本机保存、JSONBin 回读确认、另一台实际收到，是三个不同结果。请在平板打开卡片和复习位置核对。<br>只使用一个专用主 Bin；数据较大时程序可能另建私有分片，请勿手动删分片。本功能不提供原子并发锁。请求额度、容量与收费以 JSONBin 账户显示为准。<br>网页需在可联网的正常浏览器中运行；某些 App 文件预览会限制联网。不要清除网站数据。错题图片和未提交反馈草稿仍仅在本机；云端压缩不是加密，建议自行保留备份。</small>
     </div>
   </div>
+  <div class="card" id="cfg-local-view-card">
+    <div class="ct">🔎 已保存配置 · 本机只读回填</div>
+    <div id="cfg-local-view-status" role="status" style="font-size:12px;line-height:1.8;margin:10px 0;color:#805409">正在独立读取本机配置；这里不发起云同步。</div>
+    <div style="font-size:12px;line-height:1.8;color:var(--t2);margin-bottom:10px">配置栏空白不等于记录被删除。本区仅重新显示本机现用记录，不写存储、不自动切换运行连接、不访问 JSONBin／AI。若提示原程序未完成启动，请保留页面，复制只读状态；不要重填密钥或清除数据。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="cfg-local-view-reload" style="padding:9px 12px;border-radius:8px">重新显示配置（不切换连接）</button><button type="button" id="cfg-local-view-copy" style="padding:9px 12px;border-radius:8px">复制不含密钥的只读状态</button></div>
+    <div id="cfg-local-view-copy-status" role="status" style="font-size:12px;margin-top:7px;color:var(--t2)"></div>
+    <details style="margin-top:9px"><summary style="font-size:12px;cursor:pointer">查看只读状态（不含密钥）</summary><textarea id="cfg-local-view-report" readonly spellcheck="false" aria-label="配置只读状态，不含密钥" style="box-sizing:border-box;width:100%;min-height:220px;margin-top:8px;padding:9px;font-size:12px;line-height:1.8;border:1px solid var(--border);border-radius:8px;background:var(--s2);color:var(--t)"></textarea></details>
+  </div>
   <div class="card">
     <div class="ct">🤖 AI 功能设置（OCR识别 / 批改 / 周反馈）</div>
     <div class="alert alert-b" style="display:block;line-height:1.7">
@@ -847,6 +855,103 @@ export default {
     <button class="fts" onclick="stopTimer()">⏹ 结束</button>
   </div>
 </div>
+
+<script>
+/* Isolated read-only configuration view. Deliberately a separate script:
+   the dashboard script may abort before its lexical config bindings initialize.
+   This module never writes storage, chooses a connection, or sends a request. */
+(function(){
+ 'use strict';
+ const ids=['cfg-api-key','cfg-bin-id','cfg-auto-sync','cfg-ai-key','cfg-zhipu-relay'];
+ const dirty=Object.create(null),faults=[];
+ let lastReport='';
+ const el=id=>document.getElementById(id),yes=x=>x?'是':'否';
+ function read(key){try{const raw=localStorage.getItem(key);return {ok:true,raw,has:typeof raw==='string'&&!!raw.trim()};}catch(e){return {ok:false,has:false};}}
+ function parsed(x){
+  if(!x.ok||!x.has||x.raw.length>32768)return null;
+  try{const c=JSON.parse(x.raw);return c&&typeof c==='object'&&!Array.isArray(c)?c:null;}catch(e){return null;}
+ }
+ function valid(c){return !!(c&&c.jsonbinOnlySetup===1&&c.exclusiveScope===1&&typeof c.apiKey==='string'&&!!c.apiKey.trim()&&typeof c.binId==='string'&&(c.binId===''||/^[a-f0-9]{24}$/i.test(c.binId)));}
+ function runtime(){
+  const r={available:false,configured:false,aiBinding:false};
+  try{r.available=typeof CLOUD!=='undefined'&&!!CLOUD;if(r.available){r.cloud=CLOUD;r.configured=!!(CLOUD.apiKey&&CLOUD.jsonbinOnlySetup===1&&CLOUD.exclusiveScope===1);}}catch(e){}
+  try{r.aiBinding=typeof AI_KEY_STORE==='string';}catch(e){}
+  try{r.dashboard=typeof D!=='undefined'&&!!D;}catch(e){r.dashboard=false;}
+  try{r.snapshot=!!_syncSnap;}catch(e){r.snapshot=false;}
+  try{r.dates=typeof EXEC17_START==='string';}catch(e){r.dates=false;}
+  return r;
+ }
+ function assign(id,value,force){
+  const x=el(id);if(!x)return;
+  const target=id==='cfg-auto-sync'?value===true:String(value||'');
+  const current=id==='cfg-auto-sync'?x.checked:x.value;
+  if(current===target){delete dirty[id];return;}
+  if(dirty[id]&&!force)return;
+  if(id==='cfg-auto-sync')x.checked=target;else x.value=target;
+  delete dirty[id];
+ }
+ function fill(force){
+  const saved=read('doit2026_cloud_v1'),ai=read('doit2026_ai'),relay=read('doit2026_zhipu_relay_v1'),c=parsed(saved),r=runtime();
+  let mode='',view=null;
+  if(r.available&&r.configured){
+   view=r.cloud;
+   if(!saved.ok)mode='运行连接未改；本机连接记录读取失败，未清空输入。';
+   else if(!valid(c))mode='运行连接未改；本机连接记录缺失或格式需核对，未恢复或覆盖。';
+   else if(c.apiKey!==r.cloud.apiKey||c.binId!==r.cloud.binId||c.autoSync!==r.cloud.autoSync)mode='本页运行连接与本机保存记录不同；未自动改用另一连接，请核对后明确保存。';
+   else mode='已显示本页正在使用的现用连接，以及本机 AI 配置。显示不代表已同步。';
+  }else if(valid(c)){
+   view=c;
+   mode=r.available?'本机配置仍在，已只读填回设置栏；本页运行连接尚未启用。未自动切换或联网。':'本机配置仍在，已只读填回设置栏；原程序尚未完成启动。请保留本页，勿重填、保存或同步，先复制下方只读状态。';
+  }else mode=saved.ok?'现用连接记录缺失或格式未通过；未自动采用历史连接，请先核对只读状态。':'本机连接记录读取失败；失败不等于不存在，未清空或覆盖原配置。';
+  if(!r.available){
+   if(el('doit-exclusive-state'))el('doit-exclusive-state').textContent=mode;
+   ['sync-status','sync-status-big'].forEach(id=>{if(el(id))el(id).textContent='⚠️ 原程序尚未完成启动；未核验同步';});
+  }
+  if(view){assign('cfg-api-key',view.apiKey,force);assign('cfg-bin-id',view.binId,force);assign('cfg-auto-sync',view.autoSync===true,force);}
+  if(ai.ok)assign('cfg-ai-key',ai.raw||'',force);
+  if(relay.ok)assign('cfg-zhipu-relay',relay.raw||'',force);
+  const state=x=>!x.ok?'读取失败':x.has?'有记录':'无现用记录';
+  const lines=['Doit r26 配置只读状态',
+   '配置槽：Doit 现用槽；未读取或启用历史连接。',
+   'JSONBin：'+state(saved)+'；显式设置与格式可用：'+yes(valid(c)),
+   'AI Key：'+state(ai)+'；中转地址：'+state(relay),
+   '原程序连接对象已初始化：'+yes(r.available)+'；现用运行连接已启用：'+yes(r.configured),
+   'AI 配置常量已初始化：'+yes(r.aiBinding),
+   '仪表盘对象：'+yes(r.dashboard)+'；同步快照：'+yes(r.snapshot)+'；后续日期常量：'+yes(r.dates),
+   '启动/页面异常：'+(faults.length?faults.map(x=>x.kind+'@'+x.line).join('，'):'本检查未捕获'),
+   '状态：'+mode,
+   '本检查仅回填显示，不写入或删除记录，不更换运行连接，不发送云端或 AI 请求；不代表同步成功。',
+   '未输出密钥、Bin ID、连接码、AI 中转地址、异常正文、查询参数或记录内容。'];
+  lastReport=lines.join('\n');
+  if(el('cfg-local-view-status'))el('cfg-local-view-status').textContent=mode+(!ai.ok||!relay.ok?' AI 配置存在读取失败；原输入未清空。':'');
+  if(el('cfg-local-view-report'))el('cfg-local-view-report').value=lastReport;
+  return {runtimeReady:r.available,configured:r.configured,mode};
+ }
+ function reload(){
+  const hasDraft=ids.some(id=>dirty[id]);
+  if(hasDraft&&!confirm('仅重新填回设置栏，替换尚未保存的输入？不会保存、联网或切换运行连接。'))return false;
+  fill(true);return true;
+ }
+ async function copy(){
+  fill(false);
+  try{if(!navigator.clipboard||!window.isSecureContext)throw Error('clipboard');await navigator.clipboard.writeText(lastReport);if(el('cfg-local-view-copy-status'))el('cfg-local-view-copy-status').textContent='已复制不含密钥的只读状态。';}
+  catch(e){const x=el('cfg-local-view-report');if(x){x.focus();x.select();try{x.setSelectionRange(0,x.value.length);}catch(ignore){}}if(el('cfg-local-view-copy-status'))el('cfg-local-view-copy-status').textContent='已选中状态文字，请长按复制；不要发送密钥输入框截图。';}
+ }
+ ids.forEach(id=>{const x=el(id);if(x){x.addEventListener('input',()=>{dirty[id]=true;});x.addEventListener('change',()=>{dirty[id]=true;});}});
+ window.addEventListener('error',e=>{
+  if(!e.error)return;
+  const name=e.error.name,kind=['TypeError','ReferenceError','SyntaxError','RangeError'].includes(name)?name:'页面异常';
+  faults.push({kind,line:Number.isFinite(e.lineno)?e.lineno:0});if(faults.length>4)faults.shift();
+ });
+ window.doitCfgView={fill,reload,copy,report:()=>lastReport};
+ if(el('cfg-local-view-reload'))el('cfg-local-view-reload').addEventListener('click',reload);
+ if(el('cfg-local-view-copy'))el('cfg-local-view-copy').addEventListener('click',copy);
+ document.addEventListener('DOMContentLoaded',()=>fill(false));
+ window.addEventListener('pageshow',()=>fill(false));
+ window.addEventListener('focus',()=>fill(false));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&el('sec-cfg')&&el('sec-cfg').classList.contains('on'))fill(false);});
+})();
+</script>
 
 <script>
 const r13c_LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
@@ -6713,6 +6818,12 @@ function saveCfg(){
   }catch(e){_lastSyncErr=syncSafeMessage(e.message);setSyncStatus('pending');showToast('配置未保存：'+_lastSyncErr,'orange');return false;}
 }
 function renderCloudCfg(){
+  if(window.doitCfgView&&typeof window.doitCfgView.fill==='function'){
+    const view=window.doitCfgView.fill(false);
+    if(!view.runtimeReady)return;
+    safeRun(()=>setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_pendingSave||!CLOUD.lastSyncTs?'pending':'ok'):'none'));
+    safeRun(renderSrsStatus);safeRun(doitRenderScope);return;
+  }
   document.getElementById('cfg-api-key').value=CLOUD.apiKey||'';document.getElementById('cfg-bin-id').value=CLOUD.binId||'';document.getElementById('cfg-auto-sync').checked=CLOUD.autoSync===true;
   try{document.getElementById('cfg-ai-key').value=getAiKey();document.getElementById('cfg-zhipu-relay').value=getAiRelay();}catch(e){}
   setSyncStatus(CLOUD.apiKey&&CLOUD.binId?(_pendingSave||!CLOUD.lastSyncTs?'pending':'ok'):'none');renderSrsStatus();doitRenderScope();
@@ -10396,5 +10507,5 @@ window.addEventListener('storage',function(e){
 });
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6227444fa49e7eb',t:'MTc5NTk2NDEzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6227444fa49e7eb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6256fb8ded74d2f',t:'MTc5NTk5NTQwNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6256fb8ded74d2f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
