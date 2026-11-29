@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doit · 本机冲突核验修复 | 2026-11-17 r24</title>
+<title>Doit · 同连接回执核验修复 | 2026-11-17 r25</title>
 <style>
 :root{
   --bg:#f0f6ff;--surface:#fff;--s2:#f7faff;--border:#d0e2ff;
@@ -232,7 +232,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
 .train11-baseline,.train11-rhythm,.train11-evidence{margin:12px 0;padding:12px;border:1px solid #bfd5f5;border-radius:10px;background:#f7faff;color:#193d6a;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.train11-baseline b,.train11-baseline span,.train11-baseline small,.train11-rhythm b,.train11-rhythm>span{display:block}.train11-baseline small,.train11-line{font-size:11px;color:#64748b}.train11-rhythm>span+span{margin-top:5px}.train11-evidence{background:#fff;scroll-margin-top:170px}.train11-evidence h3{font-size:14px;margin:0 0 7px}.train11-score-state{display:grid;grid-template-columns:35px minmax(0,1fr);gap:6px;margin:9px 0;padding:9px 0;border-top:1px solid #e2e8f0}.train11-score-state span{min-width:0}.train11-score-state small{display:block;color:#64748b;font-size:10px}.train11-score-state strong{grid-column:2;font-size:11px;color:#1d4ed8}.train11-status{padding:8px;background:#eff6ff;border-radius:7px;font-size:11px}.train11-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.train11-form-grid label{display:flex;flex-direction:column;min-width:0;font-size:11px;color:#475569}.train11-form-grid input,.train11-form-grid select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px 6px;border:1px solid #bfd1eb;border-radius:6px;background:white;color:#1e3a5f;font:inherit;font-size:13px}.train11-wide{grid-column:1/-1}.train11-form-actions{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.train11-form-actions button,.train11-score-shortcut{padding:8px 10px;border:1px solid #93b4ef;border-radius:7px;color:#1d4ed8;background:#eff6ff;font-size:12px}.train11-form-actions button[type=submit]{background:#2563eb;color:#fff}.train11-score-shortcut{margin:7px 0 2px;font-size:11px}#train11-score-message{font-size:11px;white-space:pre-wrap}@media(max-width:420px){.train11-baseline,.train11-rhythm,.train11-evidence{padding:10px}.train11-form-grid{gap:7px}.train11-score-state{grid-template-columns:29px minmax(0,1fr)}}
 
 </style>
-<meta name="doit-release" content="2026-11-17-execution-r24-local-dashboard-receipt">
+<meta name="doit-release" content="2026-11-17-execution-r25-jsonbin-receipt">
 </head>
 <body>
 
@@ -269,7 +269,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
     <button class="tb" onclick="showMemoryCard()" style="display:inline-flex;align-items:center">🧠 记忆卡</button>
   </div>
   <div style="font-size:10px;margin-top:4px;opacity:.8;cursor:pointer;display:inline-block" id="sync-status" onclick="manualSync()" title="点击立即同步合并">⚪ 未配置</div>
-  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r24 · 民法普通卡片 · 本机核验修复 · 仅 JSONBin 同步</div>
+  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r25 · 民法普通卡片 · 同连接回执核验 · 仅 JSONBin 同步</div>
 </div>
 
 <div class="main">
@@ -1174,6 +1174,7 @@ async function doitPrepareCloud(silent){
     if(_doitScopeError)throw jsonbinError(_doitScopeError,'DOIT_LOCAL_COPY');
     if(CLOUD.jsonbinOnlySetup!==1||!CLOUD.apiKey||!CLOUD.binId){if(!silent)showToast('先在手机填 Master Key 并创建专用云端；平板填同一 Key 并加入手机连接码。','orange');return false;}
     if(!/^[a-f0-9]{24}$/i.test(CLOUD.binId))throw jsonbinError('Bin ID 应为24位字符；也可使用手机的 DOIT3 连接码。','JSONBIN_BIN_ID');
+    jsonbinReconcileReceipt();
     doitProtectRequest('https://api.jsonbin.io/v3/b/'+CLOUD.binId+'/latest',{});return true;
   }catch(e){_syncFail(e,'JSONBin 配置');if(!silent)showToast(syncSafeMessage(e.message),'orange');return false;}
 }
@@ -6655,8 +6656,9 @@ function doitCurrentEnvelope(){return jsonbinPayload(r9ReadGuard());}
 var _doitPollRunning=false,_doitPollLast=0;
 async function doitPollVisible(foreground){
   if(document.hidden||!CLOUD.autoSync||!CLOUD.apiKey||!CLOUD.binId||CLOUD.jsonbinOnlySetup!==1||!_netOnline()||_pageLeaving||_syncHold||DOIT_ID_BLOCKED||_pendingSave||jsonbinBusy()||doitMemoryVisible()||doitEditorActive())return false;
-  const now=Date.now();if(_doitPollLast&&now-_doitPollLast<(foreground?DOIT_FOCUS_POLL_MS:DOIT_POLL_MS))return false;_doitPollLast=now;_doitPollRunning=true;
+  const now=Date.now();if(_doitPollLast&&now-_doitPollLast<(foreground?DOIT_FOCUS_POLL_MS:DOIT_POLL_MS))return false;_doitPollLast=now;
   try{
+    jsonbinReconcileReceipt();_doitPollRunning=true;
     jsonbinAssertLocalReady();const g=r9ReadGuard(),owner=CLOUD.binId;
     const r=await fetchWithTimeout('https://api.jsonbin.io/v3/b/'+owner+'/latest',{headers:{'X-Master-Key':CLOUD.apiKey}},15000);if(!r.ok)throw await syncHttpError(r,'自动检查云端',0);
     const j=await r.clone().json();if(!Object.prototype.hasOwnProperty.call(j,'record'))throw jsonbinError('云端响应缺少完整记录。','JSONBIN_RECORD');const hash=await splitFingerprint(j.record);
@@ -7825,6 +7827,37 @@ function init(){
 /* Shared local validation/merge helpers; no Worker sync service. */
 const DOIT_ENVELOPE_FORMAT='doit-local-envelope-v1';
 function jsonbinError(message,code,retryable){const e=new Error(message);e.code=code||'JSONBIN_SAFE_STOP';e.retryable=retryable===true;return e;}
+// Classify only receipt/bookkeeping changes to an ALREADY explicitly saved
+// connection. All other fields (including unknown fields) must be identical.
+// This does not choose a destination, save credentials, or confirm any study data.
+function jsonbinSameConnectionReceipt(raw){
+  try{
+    if(typeof raw!=='string'||typeof _jsonbinConfigRaw!=='string'||raw.length>32768||_jsonbinConfigRaw.length>32768)return false;
+    const parse=t=>JSON.parse(t,(k,v)=>{if(typeof v==='number'&&!Number.isFinite(v))throw Error('nonfinite');return v;});
+    const before=parse(_jsonbinConfigRaw),after=parse(raw);
+    for(const x of [before,after]){
+      if(!doitPlain(x)||x.jsonbinOnlySetup!==1||x.exclusiveScope!==1||!x.apiKey||x.apiKey!==CLOUD.apiKey||x.binId!==CLOUD.binId||x.autoSync!==CLOUD.autoSync)return false;
+      r9Tree(x);
+      if(Object.prototype.hasOwnProperty.call(x,'lastSyncTs')&&(!Number.isSafeInteger(x.lastSyncTs)||x.lastSyncTs<0))return false;
+      if(Object.prototype.hasOwnProperty.call(x,'splitActiveBin')&&x.splitActiveBin!==''&&(x.splitActiveBin!==CLOUD.binId||x.splitApprovedBin!==CLOUD.binId))return false;
+    }
+    const clean=x=>{const y=doitClone(x);delete y.lastSyncTs;delete y.splitActiveBin;return splitCanon(y);};
+    return clean(before)===clean(after);
+  }catch(e){return false;}
+}
+function jsonbinReconcileReceipt(){
+  let raw;try{raw=localStorage.getItem(CLOUD_KEY_STORE);}catch(e){throw jsonbinError('无法读取本机 JSONBin 连接记录；没有尝试上传，请保留当前页面。','JSONBIN_CONFIG_READ');}
+  if(raw===_jsonbinConfigRaw)return false;
+  if(!jsonbinSameConnectionReceipt(raw))throw jsonbinError('本机 JSONBin 的密钥、目标 Bin 或连接选项已变化，或连接记录缺失／无法读取；已暂停，不会自动选择其他连接。请核对原连接后保存，勿另建云端。','JSONBIN_CONFIG_CHANGED');
+  // Never rebase a live read/write transaction. Its exact raw guard still fails
+  // on ANY intervening storage change; a later attempt may start a fresh guard.
+  if(jsonbinBusy()||_jsonbinWriteGuard||_pageLeaving)throw jsonbinError('连接回执在本轮操作期间更新；本轮尚未确认，等当前操作结束后再同步。','LOCAL_CHANGED',true);
+  if(localStorage.getItem(CLOUD_KEY_STORE)!==raw)throw jsonbinError('连接记录仍在变化；没有采用不稳定的配置，请稍后重试。','LOCAL_CHANGED',true);
+  // Only the read baseline advances. In particular, do NOT adopt lastSyncTs as
+  // this page's success, clear pending work, change CLOUD, or write any storage.
+  _jsonbinConfigRaw=raw;return true;
+}
+
 function jsonbinBusy(){return !!(_syncing||_pullBusy||_doitPreparing||_doitPollRunning||_jsonbinInFlight||_r9ImportBusy);}
 function jsonbinConfigId(){return String(CLOUD.apiKey||'')+'\n'+String(CLOUD.binId||'');}
 function jsonbinEndConfigEdit(){const el=document.activeElement;if(el&&['cfg-api-key','cfg-bin-id','doit-connect-code'].includes(el.id))el.blur();}
@@ -7904,7 +7937,16 @@ function doitLocalBoot(){
   localPaintSave();doitRenderScope();
   window.addEventListener('storage',function(e){
     if(e.key===KEY&&localStorage.getItem(KEY)!==_localObservedDashboard){_localConflict=true;_localError='另一个页面修改了本机仪表盘；请先合并本机记录，未自动覆盖。';localPaintSave();setSyncStatus('pending');}
-    if(e.key===CLOUD_KEY_STORE&&e.newValue!==_jsonbinConfigRaw){cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;_lastSyncErr='本机同步配置已变化；请重新核对并保存，不会自动采用另一连接。';setSyncStatus('pending');}
+    if(e.key===CLOUD_KEY_STORE&&e.newValue!==_jsonbinConfigRaw){
+      let receiptOnly=false;try{receiptOnly=jsonbinSameConnectionReceipt(localStorage.getItem(CLOUD_KEY_STORE));}catch(ignore){}
+      if(receiptOnly){
+        // Do not cancel a study-save batch just because another page wrote a
+        // receipt clock. A busy transaction keeps its exact original raw guard.
+        if(!jsonbinBusy()&&!_jsonbinWriteGuard&&!_pageLeaving){try{jsonbinReconcileReceipt();}catch(ignore){}}
+        return;
+      }
+      cancelQueuedCloudSave();clearTimeout(_retryTimer);_retryTimer=0;_lastSyncErr='本机同步配置已变化；请重新核对并保存，不会自动采用另一连接。';setSyncStatus('pending');
+    }
   });
 }
 
@@ -10354,5 +10396,5 @@ window.addEventListener('storage',function(e){
 });
 </script>
 
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6227444fa49e7eb',t:'MTc5NTk2NDEzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6227444fa49e7eb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
