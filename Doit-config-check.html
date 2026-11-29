@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Doit · 本机配置只读检查</title>
+<style>
+:root{color-scheme:light;--ink:#172340;--muted:#5b6880;--line:#dce3ef;--blue:#3456c4}*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75}main{width:min(820px,100%);margin:0 auto;padding:32px 18px 50px}.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--blue);font-weight:800}h1{font-size:clamp(25px,5vw,34px);line-height:1.35;margin:9px 0 13px}p{margin:8px 0}.intro{color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 6px 22px #20325905}.safe{border-left:4px solid #349779}.safe strong{color:#18694e}.warn{background:#fff8e9;border:1px solid #edd29a;border-radius:12px;padding:14px;color:#755213}.steps{padding-left:23px;margin:8px 0}li{margin:8px 0}.small{font-size:13px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px}button{font:inherit;min-height:46px;padding:10px 17px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;cursor:pointer}button.primary{color:#fff;background:var(--blue);border-color:var(--blue)}button:focus-visible{outline:3px solid #a8bcff;outline-offset:3px}textarea{display:block;resize:vertical;width:100%;min-height:365px;border:1px solid var(--line);border-radius:10px;background:#f8faff;color:#253653;padding:14px;font:13px/1.9 ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}#copy-status{min-height:25px;color:#246c55;font-size:13px}code{font-size:.92em;background:#eef2fa;padding:2px 5px;border-radius:4px}h2{font-size:18px;margin:0 0 8px}footer{margin-top:22px;font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:480px){main{padding-top:24px}.card{padding:17px}button{flex:1}textarea{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">DOIT / LOCAL CONFIG CHECK</div>
+<h1>配置只读检查</h1>
+<p class="intro">用来区分：记录不存在、读取失败，还是记录还在但原网页没有启用。<strong>这不是修复版，也不是新的学习页面。</strong></p>
+<section class="card safe">
+<strong>不用填写任何密钥，也不要粘贴任何密钥。</strong>
+<p class="small">检查仅在本页读取浏览器现有记录，不写入、恢复、清理或同步。页面禁止脚本联网，不访问 JSONBin／AI，也不自动上传检查结果。只输出预设的状态文字，不输出 Key、Bin ID、连接码或 AI 中转地址。</p>
+</section>
+<section class="card">
+<h2>必须在原网站上运行</h2>
+<ol class="steps">
+<li>保留平板的原 Doit 页；将本文件放在原网站中，和 <code>Doit.html</code> 同一目录。<strong>不要替换 Doit.html。</strong></li>
+<li>在同一平板、同一浏览器的另一个普通标签页，打开上传后的 <code>Doit-config-check.html</code>。</li>
+<li>点下方“生成检查结果”，只复制生成的文字反馈。不必重填配置，不必再次刷新 Doit。</li>
+</ol>
+<div class="warn" id="entry-warning">若从聊天／文件预览、本地下载或另一个站点打开，不能据此判断原网页的记录。检查页必须与原网页同一站点、同一浏览器存储环境。</div>
+<div class="actions"><button type="button" class="primary" id="run-check">生成检查结果</button><button type="button" id="copy-check">复制结果</button></div>
+<div id="copy-status" role="status" aria-live="polite"></div>
+<textarea id="report" readonly spellcheck="false" aria-label="不含密钥的只读检查结果" placeholder="点击上方按钮生成；这里不会显示密钥、Bin ID 或连接码。"></textarea>
+</section>
+<footer>检查只能说明“此刻、此入口”的读取状态，不能证明上次何时永久保存，也不能确定哪个页面曾修改记录。它不会自动采用历史连接，不会创建 Bin，不会确认云端同步成功。</footer>
+</main>
+<script>
+'use strict';
+const CHECK_VERSION='cfg-readonly-1';
+const CONFIG_SLOTS=[
+ ['cloud','现用 JSONBin 配置','doit2026_cloud_v1'],
+ ['ai','现用 AI Key','doit2026_ai'],
+ ['relay','现用 AI 中转地址','doit2026_zhipu_relay_v1'],
+ ['oldCloud','历史 JSONBin 槽（不启用）','gk2026_cloud'],
+ ['oldAi','历史 AI 槽（不启用）','gk2026_ai'],
+ ['dashboard','Doit 仪表盘记录','doit2026_dashboard_v1'],
+ ['srs','记忆卡主档','scsyd_gk_srs_v1'],
+ ['backup','记忆卡备份','scsyd_gk_srs_v1_backup']
+];
+function readConfigSlot(key){
+ try{const raw=window.localStorage.getItem(key);return {state:raw===null?'missing':raw.trim()===''?'empty':'present',raw};}
+ catch(e){return {state:'denied',kind:e&&e.name==='SecurityError'?'SecurityError':'读取异常'};}
+}
+function slotState(x){return {missing:'不存在',empty:'空记录',present:'有记录（不显示内容）',denied:'读取失败／被拒绝'}[x.state]+(x.state==='denied'?' ['+x.kind+']':'');}
+function inspectCloudSlot(x){
+ if(x.state!=='present')return null;
+ if(x.raw.length>32768)return {format:false,summary:'记录超出本检查页的解析限额；未展开、未修改'};
+ try{
+  const c=JSON.parse(x.raw);
+  if(!c||typeof c!=='object'||Array.isArray(c))return {format:false,summary:'不是配置对象；未修改'};
+  const key=typeof c.apiKey==='string'&&!!c.apiKey.trim(),bin=typeof c.binId==='string'&&/^[a-f0-9]{24}$/i.test(c.binId),setup=c.jsonbinOnlySetup===1,scope=c.exclusiveScope===1;
+  return {format:true,key,bin,setup,scope,summary:'JSON 可解析；Key '+(key?'有':'无')+'；Bin 格式'+(bin?'有效':'缺失或无效')+'；显式设置标识'+(setup?'有':'无')+'；专用范围标识'+(scope?'有':'无')};
+ }catch(e){return {format:false,summary:'JSON 无法解析；未修改'};}
+}
+function makeConfigReport(){
+ const states={};for(const [id,label,key] of CONFIG_SLOTS)states[id]=readConfigSlot(key);
+ const cloud=inspectCloudSlot(states.cloud),web=location.protocol==='https:'||location.protocol==='http:',topLevel=window.top===window;
+ let parentSame='不适用';if(!topLevel){try{parentSame=window.parent.location.origin===location.origin?'是':'否';}catch(e){parentSame='无法读取父页来源';}}
+ const lines=['Doit 本机配置只读检查 / '+CHECK_VERSION,'时间：'+new Date().toISOString(),'入口类型：'+(web?'网页':location.protocol==='file:'?'本地文件':'预览／其他入口'),'当前站点：'+(web?location.origin:'不输出本地文件路径'),'当前为顶层标签页：'+(topLevel?'是':'否')];
+ if(!topLevel)lines.push('与父页同源：'+parentSame);
+ lines.push('未输出 URL 查询参数、片段、密钥、Bin ID、连接码或中转地址。','');
+ for(const [id,label] of CONFIG_SLOTS)lines.push(label+'：'+slotState(states[id]));
+ if(cloud)lines.push('现用 JSONBin 记录结构：'+cloud.summary);
+ lines.push('','判断边界：');
+ const hasStudy=states.dashboard.state==='present'||states.srs.state==='present'||states.backup.state==='present',missing=x=>x.state==='missing'||x.state==='empty',denied=Object.values(states).some(x=>x.state==='denied');
+ if(!web||!topLevel)lines.push('• 当前可能是预览／文件／嵌入环境，不能直接代替原 Doit 页的存储环境。');
+ if(denied)lines.push('• 存在读取失败；失败不等于没有记录。未把错误当空记录处理。');
+ if(!hasStudy)lines.push('• 本入口没有读到 Doit 学习存档。可能不是原存储环境，不能据此认定原记录已丢失。');
+ if(hasStudy&&!denied&&missing(states.cloud)&&missing(states.ai))lines.push('• 此入口的学习存档可读，但现用 Bin、AI 配置槽均缺失或为空；不是仅凭输入框空白得出的判断。缺失原因仍未知。');
+ if(states.cloud.state==='present'||states.ai.state==='present')lines.push('• 至少一项现用配置记录仍存在。设置栏空白不能直接等同于记录已删除，应核对原网页读取、格式与实际入口。');
+ if(cloud&&(!cloud.format||!cloud.key||!cloud.bin||!cloud.setup||!cloud.scope))lines.push('• 现用 JSONBin 记录未同时满足当前格式／显式授权条件；未自动启用或改写。');
+ if((missing(states.cloud)&&states.oldCloud.state==='present')||(missing(states.ai)&&states.oldAi.state==='present'))lines.push('• 检测到历史槽有记录、对应现用槽为空；仅报告此差异，不自动复制或切换连接。');
+ lines.push('','本检查未写入／删除／恢复任何配置或学习记录；未访问 JSONBin 或 AI；未自动上传结果。','这不是保存成功或同步成功回执。请勿因此清浏览器数据、另建 Bin 或公开密钥。');
+ return lines.join('\n');
+}
+function showConfigReport(){
+ const out=document.getElementById('report');out.value=makeConfigReport();document.getElementById('copy-status').textContent='只读检查已生成。可复制此处文字；不要发送配置输入框截图。';return out.value;
+}
+async function copyConfigReport(){
+ const out=document.getElementById('report');if(!out.value)showConfigReport();
+ try{if(!navigator.clipboard||!window.isSecureContext)throw Error('unavailable');await navigator.clipboard.writeText(out.value);document.getElementById('copy-status').textContent='已复制不含密钥的检查结果。';}
+ catch(e){out.focus();out.select();try{out.setSelectionRange(0,out.value.length);}catch(ignore){}document.getElementById('copy-status').textContent='已选中结果，请长按文字复制。';}
+}
+document.getElementById('run-check').addEventListener('click',showConfigReport);
+document.getElementById('copy-check').addEventListener('click',copyConfigReport);
+if(location.protocol!=='https:'&&location.protocol!=='http:'||window.top!==window)document.getElementById('entry-warning').textContent='当前是预览／本地文件／嵌入入口，不能检查原网站的记录。请先把本文件放到原网站，在同一平板、同一浏览器的普通标签页打开；不要在这里填写密钥。';
+</script>
+</body>
+</html>
