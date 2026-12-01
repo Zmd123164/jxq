@@ -269,7 +269,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background
     <button class="tb" onclick="showMemoryCard()" style="display:inline-flex;align-items:center">🧠 记忆卡</button>
   </div>
   <div style="font-size:10px;margin-top:4px;opacity:.8;cursor:pointer;display:inline-block" id="sync-status" onclick="manualSync()" title="点击立即同步合并">⚪ 未配置</div>
-  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r29 · 学卡返回校验 · 原连接受检恢复 · 仅 JSONBin 同步</div>
+  <div id="app-version" style="font-size:10px;margin-top:3px;opacity:.8">✅ Doit r29-fix2 · 本地压缩存储 · 仅 JSONBin 同步</div>
 </div>
 
 <div class="main">
@@ -911,13 +911,31 @@ export default {
   if(ai.ok)assign('cfg-ai-key',ai.raw||'',force);
   if(relay.ok)assign('cfg-zhipu-relay',relay.raw||'',force);
   const state=x=>!x.ok?'读取失败':x.has?'有记录':'无现用记录';
-  const lines=['Doit r26 配置只读状态',
+  let lsInfo='无法读取';
+  try{
+   const items=[];let totalLen=0;
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i),v=localStorage.getItem(k)||'';
+    totalLen+=v.length;
+    const safeK=String(k).replace(/[a-f0-9]{24}/gi,'[id]');
+    items.push(safeK+':'+v.length);
+   }
+   let dashInfo='';
+   try{
+    const curD=localStorage.getItem('doit2026_dashboard_v1');
+    const obsD=typeof _localObservedDashboard!=='undefined'?_localObservedDashboard:undefined;
+    dashInfo='；仪表盘槽='+(curD===null?'null':curD.length)+' / 基线='+(obsD===null?'null':obsD===undefined?'undef':obsD.length)+' / 一致='+yes(curD===obsD);
+   }catch(ignore){}
+   lsInfo=items.length+'项 共'+Math.round(totalLen/1024)+'Kchars ('+items.sort().join(', ')+')'+dashInfo;
+  }catch(ignore){}
+  const lines=['Doit r29-fix2 配置只读状态',
    '配置槽：Doit 现用槽；未读取或启用历史连接。',
    'JSONBin：'+state(saved)+'；显式设置与格式可用：'+yes(valid(c)),
    'AI Key：'+state(ai)+'；中转地址：'+state(relay),
    '原程序连接对象已初始化：'+yes(r.available)+'；现用运行连接已启用：'+yes(r.configured),
    'AI 配置常量已初始化：'+yes(r.aiBinding),
    '仪表盘对象：'+yes(r.dashboard)+'；同步快照：'+yes(r.snapshot)+'；后续日期常量：'+yes(r.dates),
+   '本机存储概况：'+lsInfo,
    '启动/页面异常：'+(faults.length?faults.map(x=>x.kind+'@'+x.line).join('，'):'本检查未捕获'),
    '状态：'+mode,
    '本检查仅回填显示，不写入或删除记录，不更换运行连接，不发送云端或 AI 请求；不代表同步成功。',
@@ -10651,5 +10669,5 @@ window.addEventListener('storage',function(e){
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6300533efa82b29',t:'MTc5NjEwNjM4Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6300533efa82b29',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a631e2b19884e34e',t:'MTc5NjEyNTk0NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a631e2b19884e34e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
